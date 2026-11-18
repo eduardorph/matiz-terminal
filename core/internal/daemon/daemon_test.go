@@ -139,3 +139,37 @@ func TestSessionSurvivesReconnect(t *testing.T) {
 		t.Fatal("daemon did not exit when idle")
 	}
 }
+
+func TestInfoQuery(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("uses a POSIX shell job")
+	}
+	path := filepath.Join(t.TempDir(), "d.sock")
+	go Run(path)
+	a := dial(t, path, "q1")
+	a.until(func(c *conn) bool { return c.has('S') != nil })
+	a.c.Write(protocol.Frame('I', []byte("printf '\\033]7;file://h/osc/dir\\007'; sleep 300\n")))
+
+	ask := func() map[string]any {
+		q := &conn{t: t}
+		q.c, _ = net.Dial("unix", path)
+		defer q.c.Close()
+		q.c.Write(protocol.JFrame('Q', map[string]any{"op": "info", "id": "q1", "rerun": [][]string{{"sleep"}}}))
+		q.until(func(c *conn) bool { return c.has('A') != nil })
+		var m map[string]any
+		json.Unmarshal(q.has('A').Payload, &m)
+		return m
+	}
+	var m map[string]any
+	for i := 0; i < 100; i++ {
+		if m = ask(); m["fg_pid"] != nil {
+			break
+		}
+		time.Sleep(50 * time.Millisecond)
+	}
+	r, _ := m["resume"].(map[string]any)
+	if r == nil || r["mode"] != "run" || m["command"] != "sleep 300" || m["osc_cwd"] != "/osc/dir" {
+		t.Fatalf("info = %v", m)
+	}
+	a.c.Write(protocol.Frame('K', nil))
+}

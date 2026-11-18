@@ -19,6 +19,9 @@ type Process interface {
 	// Nudge forces full-screen programs to redraw (resize jiggle + SIGWINCH).
 	Nudge(rows, cols int)
 	Pid() int
+	// Foreground is the terminal's foreground process group leader, or 0
+	// when it is the shell itself (or unknown, e.g. on Windows).
+	Foreground() int
 	// Hangup asks the program and the terminal's foreground job to exit,
 	// like a terminal does when a tab is closed.
 	Hangup()

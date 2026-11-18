@@ -58,6 +58,11 @@ make -C core test
 make -C core dist     # cross-compiles Linux, macOS and Windows (amd64 + arm64) into core/dist/
 ```
 
+Besides the daemon, `matiz-core` answers queries on the same socket, which the macOS and
+Windows apps will use instead of reading `/proc`: what runs in a pane and how to resume it
+(`info`), AI tool usage (`usage`) and the Claude plan limits relay. Try it with
+`bin/matiz-core query '{"op":"sessions"}'` or `bin/matiz-core usage`.
+
 ## Installation
 
 ```bash

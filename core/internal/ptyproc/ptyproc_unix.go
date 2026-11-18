@@ -89,6 +89,13 @@ func (p *unixProc) Nudge(rows, cols int) {
 
 func (p *unixProc) Pid() int { return p.cmd.Process.Pid }
 
+func (p *unixProc) Foreground() int {
+	if pg := p.foreground(); pg > 0 && pg != p.Pid() {
+		return pg
+	}
+	return 0
+}
+
 func (p *unixProc) Hangup() {
 	groups := []int{p.Pid()} // the shell leads its own session/group
 	if pg := p.foreground(); pg > 0 && pg != p.Pid() {

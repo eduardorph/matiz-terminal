@@ -66,3 +66,27 @@ def connect(timeout: float = 4.0) -> socket.socket:
             return s
         time.sleep(0.05)
     raise OSError("could not connect to matiz-daemon")
+
+
+def query(req: dict, timeout: float = 1.0) -> dict | None:
+    """One-shot query to matiz-core (op "info", "procs_named", "sessions").
+    None if the daemon is not running or does not support queries (Python daemon)."""
+    import json
+    s = _try_connect()
+    if not s:
+        return None
+    try:
+        s.settimeout(timeout)
+        s.sendall(P.jframe(b"Q", req))
+        dec = P.Decoder()
+        while True:
+            data = s.recv(65536)
+            if not data:
+                return None
+            for kind, payload in dec.feed(data):
+                if kind == b"A":
+                    return json.loads(payload)
+    except (OSError, ValueError):
+        return None
+    finally:
+        s.close()

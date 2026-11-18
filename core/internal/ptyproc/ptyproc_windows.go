@@ -154,6 +154,9 @@ func (p *winProc) Nudge(rows, cols int) {
 
 func (p *winProc) Pid() int { return p.pid }
 
+// Foreground: Windows has no process groups; the daemon asks procinfo instead.
+func (p *winProc) Foreground() int { return 0 }
+
 // Hangup: Windows has no SIGHUP; closing the pseudo console sends
 // CTRL_CLOSE_EVENT to the attached processes, which is the closest equivalent.
 func (p *winProc) Hangup() { p.closeConsole() }

@@ -57,6 +57,7 @@ type session struct {
 	cols      int
 	input     chan []byte
 	done      chan struct{}
+	osc       cwdTracker
 }
 
 // ---------- sessions ----------
@@ -118,6 +119,7 @@ func (d *Daemon) readLoop(s *session) {
 			data := append([]byte(nil), buf[:n]...)
 			d.mu.Lock()
 			s.buf = append(s.buf, data...)
+			s.osc.feed(data)
 			if len(s.buf) > 2*BufferBytes {
 				s.buf = append([]byte(nil), s.buf[len(s.buf)-BufferBytes:]...)
 				s.truncated = true
@@ -355,6 +357,11 @@ func (c *client) handle(m protocol.Message) {
 			_ = s.proc.Resize(s.rows, s.cols)
 			s.proc.Nudge(s.rows, s.cols)
 		}
+		return
+	}
+
+	if m.Kind == 'Q' {
+		c.send(protocol.JFrame('A', d.query(m.Payload)))
 		return
 	}
 

@@ -9,11 +9,15 @@ Client → daemon
   K  —     end the session (tab/pane explicitly closed)
   C  —     forget the buffered output (screen cleared by the user)
 
+  Q  JSON  {"op", ...}                       query, on any connection (matiz-core only):
+           "info" {"id", "rerun"?} · "procs_named" {"name"} · "sessions"
+
 Daemon → client
   S  JSON  {"id", "pid", "attached": bool}   session ready (reattached or created)
   O  bytes terminal output
   X  JSON  {"status"}                         the shell exited
   E  JSON  {"error"}
+  A  JSON  {"op", ...} | {"error"}            answer to Q (see core/internal/daemon/query.go)
 """
 from __future__ import annotations
 
