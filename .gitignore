@@ -20,3 +20,7 @@ config.json
 *.log
 .env
 .env.*
+
+# matiz-core (Go) build output
+bin/matiz-core
+core/dist/

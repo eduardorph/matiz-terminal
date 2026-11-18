@@ -1,0 +1,44 @@
+name: matiz-core
+on:
+  push:
+    paths: ["core/**", "matiz/protocol.py", "matiz/daemon.py", "tests/test_daemon.py", ".github/workflows/core.yml"]
+  pull_request:
+    paths: ["core/**", "matiz/protocol.py", "matiz/daemon.py", "tests/test_daemon.py", ".github/workflows/core.yml"]
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, macos-13, windows-latest] # macos-13 = Intel, macos-latest = Apple Silicon
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: core
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: core/go.mod
+      - run: go vet ./...
+      - run: go test -v ./...
+      - name: Python daemon suite against matiz-core (Linux)
+        if: runner.os == 'Linux'
+        working-directory: .
+        run: |
+          make -C core build
+          MATIZ_DAEMON_CMD="$PWD/bin/matiz-core daemon" python3 -m unittest -v tests.test_daemon
+
+  dist:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: core/go.mod
+      - run: make -C core dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: matiz-core
+          path: core/dist/

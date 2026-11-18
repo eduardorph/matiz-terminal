@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import os
+import shutil
 import socket
 import subprocess
 import sys
@@ -23,7 +24,23 @@ def _try_connect() -> socket.socket | None:
         return None
 
 
+def core_binary() -> str | None:
+    """matiz-core (Go), if built: $MATIZ_CORE, bin/matiz-core or on PATH.
+    MATIZ_CORE=python forces the Python daemon."""
+    env = os.environ.get("MATIZ_CORE")
+    if env == "python":
+        return None
+    for cand in (env, str(Path(PROJECT_ROOT) / "bin" / "matiz-core"), shutil.which("matiz-core")):
+        if cand and os.path.isfile(cand) and os.access(cand, os.X_OK):
+            return cand
+    return None
+
+
 def start_daemon():
+    core = core_binary()
+    if core:
+        subprocess.run([core, "daemon", "--detach"], stdin=subprocess.DEVNULL, check=False)
+        return
     rd = P.runtime_dir()
     rd.mkdir(parents=True, exist_ok=True, mode=0o700)
     env = dict(os.environ)

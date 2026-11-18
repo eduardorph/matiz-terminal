@@ -11,6 +11,8 @@ from pathlib import Path
 from matiz import protocol as P
 
 ROOT = Path(__file__).resolve().parent.parent
+# MATIZ_DAEMON_CMD="bin/matiz-core daemon" runs this suite against the Go daemon.
+DAEMON_CMD = os.environ.get("MATIZ_DAEMON_CMD", "").split() or [sys.executable, "-m", "matiz.daemon"]
 
 
 def is_dead(pid):
@@ -32,7 +34,7 @@ class DaemonTest(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.env = dict(os.environ, MATIZ_RUNTIME_DIR=self.tmp.name, PYTHONPATH=str(ROOT))
-        self.proc = subprocess.Popen([sys.executable, "-m", "matiz.daemon"], env=self.env,
+        self.proc = subprocess.Popen(DAEMON_CMD, env=self.env,
                                      stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
         self.sock_path = Path(self.tmp.name) / "daemon.sock"
         for _ in range(100):

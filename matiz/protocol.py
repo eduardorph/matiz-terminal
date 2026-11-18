@@ -20,6 +20,8 @@ from __future__ import annotations
 import json
 import os
 import struct
+import sys
+import tempfile
 from pathlib import Path
 
 PROTO = 1
@@ -28,8 +30,14 @@ MAX_FRAME = 64 * 1024 * 1024
 
 
 def runtime_dir() -> Path:
-    base = os.environ.get("XDG_RUNTIME_DIR") or f"/tmp/matiz-{os.getuid()}"
-    return Path(os.environ.get("MATIZ_RUNTIME_DIR", Path(base) / "matiz"))
+    # Keep in sync with RuntimeDir() in core/internal/protocol/protocol.go.
+    if os.environ.get("MATIZ_RUNTIME_DIR"):
+        return Path(os.environ["MATIZ_RUNTIME_DIR"])
+    base = os.environ.get("XDG_RUNTIME_DIR")
+    if not base:
+        # $TMPDIR is per user on macOS
+        base = tempfile.gettempdir() if sys.platform == "darwin" else f"/tmp/matiz-{os.getuid()}"
+    return Path(base) / "matiz"
 
 
 def socket_path() -> Path:

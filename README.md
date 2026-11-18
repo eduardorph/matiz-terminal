@@ -48,6 +48,16 @@ sudo apt install python3-gi gir1.2-gtk-4.0 gir1.2-adw-1 gir1.2-vte-3.91
 
 There are no PyPI dependencies.
 
+Optional: the session daemon also exists as **`matiz-core`**, written in Go, the first step of
+porting Matiz to macOS and Windows. When `bin/matiz-core` exists, Matiz uses it instead of
+the Python daemon (`MATIZ_CORE=python` forces the old one). To build it (Go ≥ 1.22):
+
+```bash
+make -C core          # → bin/matiz-core
+make -C core test
+make -C core dist     # cross-compiles Linux, macOS and Windows (amd64 + arm64) into core/dist/
+```
+
 ## Installation
 
 ```bash
