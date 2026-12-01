@@ -1,10 +1,12 @@
 # Matiz
 
-A terminal for Linux/GNOME written in Python with GTK 4, libadwaita and VTE (the same
-emulation engine used by GNOME Terminal and Ptyxis). It is designed for people who work with
-AI agents in the terminal: colored tabs to tell at a glance what runs where, sessions that
-survive closing the window or rebooting the computer, and a panel with Claude Code, OpenCode
-and Codex usage.
+A terminal for Linux/GNOME designed for people who work with AI agents in the terminal:
+colored tabs to tell at a glance what runs where, sessions that survive closing the window or
+rebooting the computer, and a panel with Claude Code, OpenCode and Codex usage and accounts.
+
+The window is written in Python with GTK 4, libadwaita and VTE (the same emulation engine used
+by GNOME Terminal and Ptyxis). Everything else runs in **`matiz-core`**, a small program in Go
+that owns the shells and is meant to be shared with future macOS and Windows apps.
 
 ## Features
 
@@ -31,6 +33,8 @@ and Codex usage.
 - **AI usage widget** in the header bar: open sessions, login status, messages and tokens
   (5h / today / 7 days), cost when the tool records it, a chart of the last 24 h and the
   **percentage of your plan limits** (5h / weekly). Everything is read from local files.
+- **Several accounts** of Claude Code, Codex and OpenCode: keep more than one logged in and
+  switch the active one from the usage widget; open sessions are reopened with the new account.
 - Scrollback search, save scrollback to a file, open the current folder in another app,
   pinned tabs, a menu with every shortcut (`Ctrl+?`).
 
@@ -39,6 +43,7 @@ and Codex usage.
 - Linux with GTK ≥ 4.14 and libadwaita ≥ 1.8 (tested on Ubuntu 26.04 / GNOME 50)
 - Python ≥ 3.10 with PyGObject
 - VTE for GTK 4 (`Vte 3.91`)
+- Go ≥ 1.26, to build `matiz-core` (from your distribution or [go.dev/dl](https://go.dev/dl/))
 
 On Debian/Ubuntu:
 
@@ -46,27 +51,14 @@ On Debian/Ubuntu:
 sudo apt install python3-gi gir1.2-gtk-4.0 gir1.2-adw-1 gir1.2-vte-3.91
 ```
 
-There are no PyPI dependencies.
-
-And Go ≥ 1.22 to build **`matiz-core`**, the cross-platform core shared with the future
-macOS and Windows apps: it owns the shells, finds out what runs in each pane and how to
-resume it, collects the AI usage and relays the Claude plan limits. The GTK window only
-draws; it gets all of that from `matiz-core` over a Unix socket.
-
-```bash
-make -C core          # → bin/matiz-core (required)
-make -C core test
-make -C core dist     # cross-compiles Linux, macOS and Windows (amd64 + arm64) into core/dist/
-```
-
-Try it with `bin/matiz-core query '{"op":"sessions"}'` or `bin/matiz-core usage`.
+There are no PyPI dependencies; Go downloads the few modules `matiz-core` uses when building.
 
 ## Installation
 
 ```bash
-git clone <repository-url> matiz
+git clone https://github.com/eduardorph/matiz-terminal.git matiz
 cd matiz
-make -C core
+make -C core          # builds bin/matiz-core (required)
 ./bin/matiz
 ```
 
@@ -132,19 +124,21 @@ inside the terminal. `Ctrl+?` or `F1` show the full list.
 | Codex | `~/.codex/sessions/**/*.jsonl` (tokens and plan limit percentage) |
 
 Login status is checked with the official commands (`claude auth status`, `codex login status`);
-the **Log in** button opens a tab running `claude auth login` / `codex login`. Matiz does not
-read passwords or tokens and makes no network requests.
+when a tool is logged out, the **Log in** button opens a tab running its own login command.
+Matiz makes no network requests and never asks for passwords. It only touches login tokens to
+switch accounts (below), copying the tool's own files on your machine.
 
 **Several accounts.** Each tool's card lists the accounts Matiz has seen, with the one in use
 marked. **Use** switches Claude Code, Codex or OpenCode to another account for everything;
 **Add account** saves the current login, logs out and opens the tool's own login in a new tab.
 Only the login is swapped: conversations, settings, MCP servers and plugins stay shared.
 Sessions of that tool open in Matiz are closed and reopened with the new account (Claude
-conversations are resumed); sessions outside Matiz keep the old account until restarted.
+conversations are resumed); a session that may still be working is pointed out before
+anything is closed. Sessions outside Matiz keep the old account until restarted.
 `matiz-core` keeps a copy of each login (the files the tool itself writes: `claudeAiOauth` in
 `~/.claude/.credentials.json` plus `oauthAccount` in `~/.claude.json`, `~/.codex/auth.json`,
-OpenCode's `auth.json`) in `~/.config/matiz/accounts/`, readable only by you. Not yet on
-macOS for Claude Code, which keeps its login in the Keychain.
+OpenCode's `auth.json`) in `~/.config/matiz/accounts/`, readable only by you; the 🗑 button
+forgets a saved copy. Not yet on macOS for Claude Code, which keeps its login in the Keychain.
 
 **Claude plan limits.** Claude Code only exposes the plan limit percentages (5h, weekly…) to
 the command configured as its status line (`statusLine`). In the widget, the **Enable** button
@@ -192,6 +186,20 @@ Optional, in `~/.config/matiz/config.json`:
 Matiz (GTK window)  ──Unix socket──▶  matiz-core  ──▶  one PTY per pane → shell → programs
 ```
 
+The window only draws. `matiz-core` owns the shells, finds out what runs in each pane and how
+to resume it, collects the AI usage, switches accounts and relays the Claude plan limits; the
+window asks for all of that over the socket. It also works on its own:
+
+```bash
+make -C core dist                       # cross-compiles Linux, macOS and Windows (amd64 + arm64) into core/dist/
+bin/matiz-core query '{"op":"sessions"}' # ids of the live sessions
+bin/matiz-core usage                     # AI usage as JSON
+```
+
+A Claude Code session counts as working when Claude Code says so, or when its conversation (or
+one of its subagents) was written in the last minute. Otherwise its state is unknown, never
+assumed idle.
+
 | File | Role |
 |---|---|
 | `matiz/app.py` | Window, tabs, menus, shortcuts, notifications, save/restore cycle |
@@ -211,6 +219,9 @@ Files created at runtime (none of them inside the repository):
 | `~/.local/state/matiz/session.json` | Tabs, colors, pane layout, command to resume |
 | `~/.local/state/matiz/scrollback/` | Text scrollback of each pane |
 | `~/.local/state/matiz/claude-limits.json` | Latest Claude plan limit percentages |
+| `~/.config/matiz/config.json` | Your configuration (optional) |
+| `~/.config/matiz/accounts/` | Saved logins of each AI tool (0600) |
+| `~/.config/matiz/statusline-original.json` | The status line that was configured before the limits relay |
 | `$XDG_RUNTIME_DIR/matiz/` | Daemon socket and log |
 
 State is written atomically every 2 s, when the window closes and on SIGTERM.
@@ -220,7 +231,12 @@ State is written atomically every 2 s, when the window closes and on SIGTERM.
 - Rebooting ends the processes: Matiz recreates the sessions, but a reply Claude was
   generating at that moment is interrupted.
 - Redrawing the screen on reconnect uses the last 4 MB of output of each pane.
-- After updating `matiz-core`, close all tabs so a new daemon is started.
+- After updating `matiz-core`, restart it: close the window, run
+  `pkill -f "bin/matiz-core daemon"` and open Matiz again. The tabs are recreated as after a
+  reboot, so first make sure no Claude Code session is in the middle of a reply.
+- "Claude finished" notifications need Claude Code to report its state, which it does not do
+  for every session (e.g. resumed ones).
+- Account switching for Codex and OpenCode has only been tested with sample login files.
 - One window at a time.
 
 ## Translations

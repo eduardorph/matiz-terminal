@@ -157,7 +157,7 @@ func TestCodex(t *testing.T) {
 		t.Fatalf("codex: %+v", list)
 	}
 	Logout("codex")
-	writeJSON(t, codexAuth(), map[string]any{"OPENAI_API_KEY": "sk-secret-1234"})
+	writeJSON(t, codexAuth(), map[string]any{"OPENAI_API_KEY": "test-api-key-1234"})
 	id2, list := activeID(t, "codex")
 	if id2 == "" || list[0].Detail != "…1234" || len(list) != 2 {
 		t.Fatalf("codex api key: %+v", list)
