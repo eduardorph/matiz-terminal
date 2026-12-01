@@ -164,7 +164,7 @@ msgstr "Renomear aba"
 msgid "Leave empty to go back to the automatic title."
 msgstr "Deixe vazio para voltar ao título automático."
 
-#: matiz/app.py:443 matiz/app.py:555 matiz/usage_ui.py:356
+#: matiz/app.py:443 matiz/app.py:563 matiz/usage_ui.py:356
 msgid "Cancel"
 msgstr "Cancelar"
 
@@ -249,7 +249,7 @@ msgstr "Abrir link ou arquivo:linha (Ctrl+clique)"
 msgid "Tab menu: right-click the tab title"
 msgstr "Menu da aba: botão direito no título da aba"
 
-#: matiz/app.py:540
+#: matiz/app.py:542
 #, python-brace-format
 msgid ""
 "{n} {tool} session is open in Matiz. It will be closed and reopened with the "
@@ -257,152 +257,174 @@ msgid ""
 msgid_plural ""
 "{n} {tool} sessions are open in Matiz. They will be closed and reopened with "
 "the new account."
-msgstr[0] "{n} sessão do {tool} está aberta no Matiz. Ela será fechada e reaberta com a nova conta."
-msgstr[1] "{n} sessões do {tool} estão abertas no Matiz. Elas serão fechadas e reabertas com a nova conta."
+msgstr[0] ""
+"{n} sessão do {tool} está aberta no Matiz. Ela será fechada e reaberta com a "
+"nova conta."
+msgstr[1] ""
+"{n} sessões do {tool} estão abertas no Matiz. Elas serão fechadas e "
+"reabertas com a nova conta."
 
-#: matiz/app.py:544
+#: matiz/app.py:546
 msgid "Conversations are resumed where they were."
 msgstr "As conversas são retomadas de onde pararam."
 
-#: matiz/app.py:546
+#: matiz/app.py:548
 msgid "The command is run again, starting a new conversation."
 msgstr "O comando é executado de novo, começando uma conversa nova."
 
-#: matiz/app.py:548
+#: matiz/app.py:550
 msgid "After you log in, press Enter in each of them."
 msgstr "Depois de entrar na conta, aperte Enter em cada uma delas."
 
-#: matiz/app.py:550
+#: matiz/app.py:552
 #, python-brace-format
 msgid "{n} of them is still working: that reply will be interrupted."
 msgid_plural ""
 "{n} of them are still working: those replies will be interrupted."
 msgstr[0] "{n} delas ainda está trabalhando: essa resposta será interrompida."
-msgstr[1] "{n} delas ainda estão trabalhando: essas respostas serão interrompidas."
+msgstr[1] ""
+"{n} delas ainda estão trabalhando: essas respostas serão interrompidas."
 
-#: matiz/app.py:553
+#: matiz/app.py:557
+#, python-brace-format
+msgid ""
+"Matiz cannot tell whether {n} of them is working. If it is, the reply will "
+"be interrupted and may not be saved."
+msgid_plural ""
+"Matiz cannot tell whether {n} of them are working. If any is, its reply will "
+"be interrupted and may not be saved."
+msgstr[0] ""
+"O Matiz não consegue saber se {n} delas está trabalhando. Se estiver, a "
+"resposta será interrompida e pode não ser salva."
+msgstr[1] ""
+"O Matiz não consegue saber se {n} delas estão trabalhando. Se alguma estiver, "
+"a resposta será interrompida e pode não ser salva."
+
+#: matiz/app.py:561
 msgid ""
 "Sessions running outside Matiz keep the previous account until restarted."
-msgstr "Sessões rodando fora do Matiz continuam na conta anterior até serem reiniciadas."
+msgstr ""
+"Sessões rodando fora do Matiz continuam na conta anterior até serem "
+"reiniciadas."
 
-#: matiz/app.py:554
+#: matiz/app.py:562
 msgid "Add account?"
 msgstr "Adicionar conta?"
 
-#: matiz/app.py:554
+#: matiz/app.py:562
 msgid "Switch account?"
 msgstr "Trocar de conta?"
 
-#: matiz/app.py:556
+#: matiz/app.py:564
 msgid "Log out and add"
 msgstr "Sair e adicionar"
 
-#: matiz/app.py:556
+#: matiz/app.py:564
 msgid "Switch"
 msgstr "Trocar"
 
-#: matiz/app.py:576
+#: matiz/app.py:584
 msgid "Some sessions did not close; switching anyway"
 msgstr "Algumas sessões não fecharam; trocando assim mesmo"
 
-#: matiz/app.py:583
+#: matiz/app.py:591
 #, python-brace-format
 msgid "Could not switch account: {error}"
 msgstr "Não foi possível trocar de conta: {error}"
 
-#: matiz/app.py:629
+#: matiz/app.py:637
 msgid "No application to open folders"
 msgstr "Nenhum aplicativo para abrir pastas"
 
 #. Translators: {name} is a folder name, {app} an application name
-#: matiz/app.py:635
+#: matiz/app.py:643
 #, python-brace-format
 msgid "Opening {name} with {app}"
 msgstr "Abrindo {name} com {app}"
 
-#: matiz/app.py:638
+#: matiz/app.py:646
 #, python-brace-format
 msgid "Failed to open: {error}"
 msgstr "Falha ao abrir: {error}"
 
-#: matiz/app.py:661 matiz/filetree.py:261
+#: matiz/app.py:669 matiz/filetree.py:261
 #, python-brace-format
 msgid "Copied: {path}"
 msgstr "Copiado: {path}"
 
-#: matiz/app.py:672
+#: matiz/app.py:680
 msgid "Save scrollback"
 msgstr "Salvar histórico"
 
-#: matiz/app.py:684
+#: matiz/app.py:692
 #, python-brace-format
 msgid "Scrollback saved to {file}"
 msgstr "Histórico salvo em {file}"
 
-#: matiz/app.py:686
+#: matiz/app.py:694
 #, python-brace-format
 msgid "Failed to save: {error}"
 msgstr "Falha ao salvar: {error}"
 
 #. Translators: {file} is a file name, {line} a line number
-#: matiz/app.py:708
+#: matiz/app.py:716
 #, python-brace-format
 msgid "Opening {file}:{line}"
 msgstr "Abrindo {file}:{line}"
 
-#: matiz/app.py:710
+#: matiz/app.py:718
 #, python-brace-format
 msgid "Opening {file}"
 msgstr "Abrindo {file}"
 
-#: matiz/app.py:713
+#: matiz/app.py:721
 #, python-brace-format
 msgid "Failed to open editor: {error}"
 msgstr "Falha ao abrir o editor: {error}"
 
 #. Translators: notification title; {command} is the command that finished
-#: matiz/app.py:751
+#: matiz/app.py:759
 #, python-brace-format
 msgid "Finished: {command}"
 msgstr "Terminou: {command}"
 
-#: matiz/app.py:752 matiz/app.py:757
+#: matiz/app.py:760 matiz/app.py:765
 #, python-brace-format
 msgid "{tab} · {duration}"
 msgstr "{tab} · {duration}"
 
-#: matiz/app.py:755
+#: matiz/app.py:763
 msgid "Claude finished responding"
 msgstr "Claude terminou de responder"
 
-#: matiz/app.py:755
+#: matiz/app.py:763
 msgid "Claude needs you"
 msgstr "Claude precisa de você"
 
-#: matiz/app.py:764
+#: matiz/app.py:772
 msgid "Terminal bell"
 msgstr "Alerta no terminal"
 
-#: matiz/app.py:781
+#: matiz/app.py:789
 msgid "Search in terminal…"
 msgstr "Buscar no terminal…"
 
-#: matiz/app.py:782
+#: matiz/app.py:790
 msgid "Previous (Enter)"
 msgstr "Anterior (Enter)"
 
-#: matiz/app.py:783
+#: matiz/app.py:791
 msgid "Next (Shift+Enter)"
 msgstr "Próxima (Shift+Enter)"
 
-#: matiz/app.py:942
+#: matiz/app.py:950
 #, python-brace-format
 msgid "{n} tab"
 msgid_plural "{n} tabs"
 msgstr[0] "{n} aba"
 msgstr[1] "{n} abas"
 
-#: matiz/app.py:944
+#: matiz/app.py:952
 #, python-brace-format
 msgid "{n} pane"
 msgid_plural "{n} panes"
@@ -410,19 +432,19 @@ msgstr[0] "{n} painel"
 msgstr[1] "{n} painéis"
 
 #. Translators: duration in seconds
-#: matiz/app.py:1105
+#: matiz/app.py:1113
 #, python-brace-format
 msgid "{s}s"
 msgstr "{s} s"
 
 #. Translators: duration in minutes and seconds
-#: matiz/app.py:1109
+#: matiz/app.py:1117
 #, python-brace-format
 msgid "{m}m {s:02d}s"
 msgstr "{m} min {s:02d} s"
 
 #. Translators: duration in hours and minutes
-#: matiz/app.py:1112
+#: matiz/app.py:1120
 #, python-brace-format
 msgid "{h}h {m:02d}m"
 msgstr "{h} h {m:02d} min"

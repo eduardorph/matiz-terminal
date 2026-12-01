@@ -12,6 +12,8 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"sync"
+	"time"
 )
 
 // DefaultRerun: programs that may be re-run automatically on restore.
@@ -137,6 +139,98 @@ func ClaudeSessionsDir() string {
 	}
 	home, _ := os.UserHomeDir()
 	return filepath.Join(home, ".claude", "sessions")
+}
+
+// ClaudeProjectsDir is where Claude Code keeps the conversation transcripts.
+func ClaudeProjectsDir() string {
+	if d := os.Getenv("MATIZ_CLAUDE_PROJECTS"); d != "" {
+		return d
+	}
+	if d := os.Getenv("CLAUDE_CONFIG_DIR"); d != "" {
+		return filepath.Join(d, "projects")
+	}
+	home, _ := os.UserHomeDir()
+	return filepath.Join(home, ".claude", "projects")
+}
+
+// ActiveWindow: a conversation whose transcript (or a subagent's) was written
+// this recently is taken as working.
+var ActiveWindow = 60 * time.Second
+
+var (
+	transcriptMu    sync.Mutex
+	transcriptCache = map[string]string{} // session id → path of its .jsonl
+)
+
+func transcriptOf(sessionID string) string {
+	transcriptMu.Lock()
+	p, ok := transcriptCache[sessionID]
+	transcriptMu.Unlock()
+	if ok {
+		if _, err := os.Stat(p); err == nil {
+			return p
+		}
+	}
+	matches, _ := filepath.Glob(filepath.Join(ClaudeProjectsDir(), "*", sessionID+".jsonl"))
+	if len(matches) == 0 {
+		return ""
+	}
+	transcriptMu.Lock()
+	transcriptCache[sessionID] = matches[0]
+	transcriptMu.Unlock()
+	return matches[0]
+}
+
+// ClaudeLastWrite is when the conversation's transcript, or one of its
+// subagents' transcripts, was last written (zero if unknown).
+func ClaudeLastWrite(sessionID string) time.Time {
+	var last time.Time
+	main := transcriptOf(sessionID)
+	if main == "" {
+		return last
+	}
+	if st, err := os.Stat(main); err == nil {
+		last = st.ModTime()
+	}
+	sub := filepath.Join(strings.TrimSuffix(main, ".jsonl"), "subagents")
+	entries, _ := os.ReadDir(sub)
+	for _, e := range entries {
+		if !strings.HasSuffix(e.Name(), ".jsonl") {
+			continue
+		}
+		if info, err := e.Info(); err == nil && info.ModTime().After(last) {
+			last = info.ModTime()
+		}
+	}
+	return last
+}
+
+// ClaudeStatus: "busy", "idle" or "unknown" for a Claude Code process.
+// Claude Code reports its state in <sessions>/<pid>.json, but does not always
+// write that file (e.g. for a resumed conversation), so a transcript written
+// in the last ActiveWindow also counts as busy. Without either signal the
+// answer is "unknown": it may be thinking or running a long tool, so callers
+// must not treat it as idle before ending the process.
+func ClaudeStatus(pid int, sessionID string, now time.Time) string {
+	status := ""
+	if sess := ClaudeSession(pid); sess != nil {
+		status, _ = sess["status"].(string)
+		if id, _ := sess["sessionId"].(string); id != "" {
+			sessionID = id
+		}
+	}
+	if status == "busy" {
+		return "busy"
+	}
+	if sessionID != "" {
+		if w := ClaudeLastWrite(sessionID); !w.IsZero() && now.Sub(w) < ActiveWindow {
+			return "busy"
+		}
+	}
+	if status == "" {
+		return "unknown"
+	}
+	return status
 }
 
 // ClaudeSession reads <sessions>/<pid>.json (or a direct child's).

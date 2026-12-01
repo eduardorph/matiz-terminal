@@ -536,6 +536,8 @@ class MatizWindow(Adw.ApplicationWindow):
             self._do_change_account(tool, account_id, [])
             return
         busy = sum(1 for p in panes if p.claude_status == "busy")
+        # "unknown": Claude Code did not report its state; it may be thinking
+        maybe = sum(1 for p in panes if tool == "claude" and p.claude_status in (None, "unknown"))
         body = ngettext(
             "{n} {tool} session is open in Matiz. It will be closed and reopened with the new account.",
             "{n} {tool} sessions are open in Matiz. They will be closed and reopened with the new account.",
@@ -550,11 +552,17 @@ class MatizWindow(Adw.ApplicationWindow):
             body += "\n\n" + ngettext("{n} of them is still working: that reply will be interrupted.",
                                        "{n} of them are still working: those replies will be interrupted.",
                                        busy).format(n=busy)
+        if maybe:
+            body += "\n\n" + ngettext(
+                "Matiz cannot tell whether {n} of them is working. If it is, the reply will be "
+                "interrupted and may not be saved.",
+                "Matiz cannot tell whether {n} of them are working. If any is, its reply will be "
+                "interrupted and may not be saved.", maybe).format(n=maybe)
         body += "\n\n" + _("Sessions running outside Matiz keep the previous account until restarted.")
         dlg = Adw.AlertDialog(heading=_("Switch account?") if account_id else _("Add account?"), body=body)
         dlg.add_response("cancel", _("Cancel"))
         dlg.add_response("ok", _("Switch") if account_id else _("Log out and add"))
-        dlg.set_response_appearance("ok", Adw.ResponseAppearance.DESTRUCTIVE if busy
+        dlg.set_response_appearance("ok", Adw.ResponseAppearance.DESTRUCTIVE if busy or maybe
                                     else Adw.ResponseAppearance.SUGGESTED)
         dlg.connect("response", lambda _d, r: r == "ok" and self._do_change_account(tool, account_id, panes))
         dlg.present(self)

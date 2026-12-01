@@ -469,7 +469,7 @@ class Pane(Gtk.Box):
             status = info.get("claude_status")
         if status == "busy" and self.claude_status != "busy":
             self.claude_busy_since = now
-        elif self.claude_status == "busy" and status and status != "busy":
+        elif self.claude_status == "busy" and status and status not in ("busy", "unknown"):
             took = now - (self.claude_busy_since or now)
             self.window.on_claude_finished(self, status, took)
         self.claude_status = status

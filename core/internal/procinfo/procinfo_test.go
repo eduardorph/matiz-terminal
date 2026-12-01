@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"runtime"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -158,5 +159,52 @@ func TestResumedSessionID(t *testing.T) {
 	got := ClaudeResumeArgv(strings.Fields("claude --model fable --resume "+id), id)
 	if strings.Join(got, " ") != "claude --model fable --resume "+id {
 		t.Errorf("resume argv not stable: %v", got)
+	}
+}
+
+func TestClaudeStatus(t *testing.T) {
+	d := t.TempDir()
+	t.Setenv("MATIZ_CLAUDE_SESSIONS", filepath.Join(d, "sessions"))
+	t.Setenv("MATIZ_CLAUDE_PROJECTS", filepath.Join(d, "projects"))
+	os.MkdirAll(filepath.Join(d, "sessions"), 0o700)
+	const id = "6cf55d7c-e9ca-447d-8f96-de0e919f28f9"
+	const pid = 999999 // no such process: only the files matter
+	now := time.Now()
+	old := now.Add(-10 * time.Minute)
+
+	if s := ClaudeStatus(pid, id, now); s != "unknown" {
+		t.Fatalf("no signal: %s", s)
+	}
+	main := filepath.Join(d, "projects", "-home-x-app", id+".jsonl")
+	os.MkdirAll(filepath.Dir(main), 0o700)
+	os.WriteFile(main, []byte("{}\n"), 0o600)
+	if s := ClaudeStatus(pid, id, now); s != "busy" {
+		t.Fatalf("transcript just written: %s", s)
+	}
+	os.Chtimes(main, old, old)
+	if s := ClaudeStatus(pid, id, now); s != "unknown" {
+		t.Fatalf("old transcript, no pid file: %s", s)
+	}
+	sub := filepath.Join(d, "projects", "-home-x-app", id, "subagents", "agent-a.jsonl")
+	os.MkdirAll(filepath.Dir(sub), 0o700)
+	os.WriteFile(sub, []byte("{}\n"), 0o600)
+	if s := ClaudeStatus(pid, id, now); s != "busy" {
+		t.Fatalf("subagent working: %s", s)
+	}
+	os.Chtimes(sub, old, old)
+
+	pidFile := filepath.Join(d, "sessions", strconv.Itoa(pid)+".json")
+	os.WriteFile(pidFile, []byte(`{"sessionId":"`+id+`","status":"idle"}`), 0o600)
+	if s := ClaudeStatus(pid, "", now); s != "idle" {
+		t.Fatalf("pid file idle, old transcript: %s", s)
+	}
+	os.Chtimes(main, now, now)
+	if s := ClaudeStatus(pid, "", now); s != "busy" {
+		t.Fatalf("pid file idle but transcript just written: %s", s)
+	}
+	os.Chtimes(main, old, old)
+	os.WriteFile(pidFile, []byte(`{"sessionId":"`+id+`","status":"busy"}`), 0o600)
+	if s := ClaudeStatus(pid, "", now); s != "busy" {
+		t.Fatalf("pid file busy: %s", s)
 	}
 }

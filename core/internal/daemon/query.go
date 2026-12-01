@@ -183,9 +183,8 @@ func (d *Daemon) info(id string, rerun [][]string) map[string]any {
 		out["resume"] = r
 		out["command"] = procinfo.CommandLine(r.Argv)
 		if r.Kind == "claude" {
-			if sess := procinfo.ClaudeSession(fg); sess != nil {
-				out["claude_status"] = sess["status"]
-			}
+			// "busy" | "idle" | "unknown" (may be working: never treat as idle)
+			out["claude_status"] = procinfo.ClaudeStatus(fg, r.SessionID, time.Now())
 		}
 	}
 	return out
