@@ -164,7 +164,7 @@ msgstr "Renomear aba"
 msgid "Leave empty to go back to the automatic title."
 msgstr "Deixe vazio para voltar ao título automático."
 
-#: matiz/app.py:442 matiz/usage_ui.py:305
+#: matiz/app.py:442 matiz/usage_ui.py:308
 msgid "Cancel"
 msgstr "Cancelar"
 
@@ -349,44 +349,22 @@ msgstr[0] "{n} painel"
 msgstr[1] "{n} painéis"
 
 #. Translators: duration in seconds
-#: matiz/app.py:1017
+#: matiz/app.py:1020
 #, python-brace-format
 msgid "{s}s"
 msgstr "{s} s"
 
 #. Translators: duration in minutes and seconds
-#: matiz/app.py:1021
+#: matiz/app.py:1024
 #, python-brace-format
 msgid "{m}m {s:02d}s"
 msgstr "{m} min {s:02d} s"
 
 #. Translators: duration in hours and minutes
-#: matiz/app.py:1024
+#: matiz/app.py:1027
 #, python-brace-format
 msgid "{h}h {m:02d}m"
 msgstr "{h} h {m:02d} min"
-
-#. Translators: plan limit window names (5-hour window, weekly window…)
-#. Translators: very short names for the 5-hour and weekly limits in the header bar
-#: matiz/claude_limits.py:34 matiz/usage_ui.py:132
-msgid "5h"
-msgstr "5 h"
-
-#: matiz/claude_limits.py:34 matiz/usage.py:301
-msgid "Weekly"
-msgstr "Semanal"
-
-#: matiz/claude_limits.py:34
-msgid "Weekly (Opus)"
-msgstr "Semanal (Opus)"
-
-#: matiz/claude_limits.py:35
-msgid "Weekly (Sonnet)"
-msgstr "Semanal (Sonnet)"
-
-#: matiz/claude_limits.py:35
-msgid "Weekly (apps)"
-msgstr "Semanal (apps)"
 
 #: matiz/filetree.py:65
 msgid "Up one level"
@@ -455,30 +433,25 @@ msgstr "{program} · {dir}"
 msgid "Home"
 msgstr "Pasta pessoal"
 
-#: matiz/pane.py:333
+#: matiz/pane.py:253 matiz/pane.py:330
 #, python-brace-format
 msgid "matiz-daemon: {error}"
 msgstr "matiz-daemon: {error}"
 
-#: matiz/pane.py:352
+#: matiz/pane.py:349
 msgid "lost connection to matiz-daemon; recreating the session"
 msgstr "conexão com o matiz-daemon perdida; recriando a sessão"
 
 #. Translators: strftime format
-#: matiz/pane.py:409
+#: matiz/pane.py:406
 msgid "%Y-%m-%d %H:%M"
 msgstr "%d/%m/%Y %H:%M"
 
 #. Translators: banner shown above the restored scrollback; {when} is a date/time
-#: matiz/pane.py:411
+#: matiz/pane.py:408
 #, python-brace-format
 msgid "session restored ({when})"
 msgstr "sessão restaurada ({when})"
-
-#: matiz/pane.py:418
-#, python-brace-format
-msgid "Failed to start the shell: {error}"
-msgstr "Falha ao iniciar a shell: {error}"
 
 #. Translators: tab title when the tab is split; {title} is the active pane title,
 #. {n} how many other panes there are
@@ -487,60 +460,81 @@ msgstr "Falha ao iniciar a shell: {error}"
 msgid "{title}  (+{n})"
 msgstr "{title}  (+{n})"
 
-#: matiz/usage.py:221
+#: matiz/usage.py:13
 msgid "Plan limits do not apply to this login (API key, Bedrock or Vertex)."
 msgstr ""
 "Limites do plano não se aplicam a este login (chave de API, Bedrock ou "
 "Vertex)."
 
-#: matiz/usage.py:242
+#: matiz/usage.py:14
 #, python-brace-format
 msgid "Could not read the database: {error}"
 msgstr "Não foi possível ler o banco de dados: {error}"
 
-#: matiz/usage.py:301
-msgid "Short window"
-msgstr "Janela curta"
-
-#: matiz/usage.py:336
+#: matiz/usage.py:15
 #, python-brace-format
 msgid "Read error: {error}"
 msgstr "Erro de leitura: {error}"
 
+#. Translators: very short names for the 5-hour and weekly limits in the header bar
+#: matiz/usage.py:16 matiz/usage_ui.py:135
+msgid "5h"
+msgstr "5 h"
+
+#: matiz/usage.py:16
+msgid "Weekly"
+msgstr "Semanal"
+
+#: matiz/usage.py:16
+msgid "Weekly (Opus)"
+msgstr "Semanal (Opus)"
+
+#: matiz/usage.py:16
+msgid "Weekly (Sonnet)"
+msgstr "Semanal (Sonnet)"
+
+#: matiz/usage.py:16
+msgid "Weekly (apps)"
+msgstr "Semanal (apps)"
+
+#: matiz/usage.py:17
+msgid "Short window"
+msgstr "Janela curta"
+
 #. Translators: billions of tokens, e.g. "1.9B"; {n} is already formatted
-#: matiz/usage.py:364
+#: matiz/usage.py:98
 #, python-brace-format
 msgid "{n}B"
 msgstr "{n} bi"
 
 #. Translators: millions of tokens, e.g. "3.4M"; {n} is already formatted
-#: matiz/usage.py:367
+#: matiz/usage.py:101
 #, python-brace-format
 msgid "{n}M"
 msgstr "{n} mi"
 
 #. Translators: thousands of tokens, e.g. "1.2k"; {n} is already formatted
-#: matiz/usage.py:370
+#: matiz/usage.py:104
 #, python-brace-format
 msgid "{n}k"
 msgstr "{n} mil"
 
-#: matiz/usage_ui.py:45
+#: matiz/usage_ui.py:44
 msgid "never"
 msgstr "nunca"
 
-#: matiz/usage_ui.py:48
+#: matiz/usage_ui.py:47
 msgid "just now"
 msgstr "agora há pouco"
 
-#: matiz/usage_ui.py:51
+#: matiz/usage_ui.py:50
 #, python-brace-format
 msgid "{n} minute ago"
 msgid_plural "{n} minutes ago"
 msgstr[0] "há {n} minuto"
 msgstr[1] "há {n} minutos"
 
-#: matiz/usage_ui.py:54
+#: matiz/usage_ui.py:53
 #, python-brace-format
 msgid "{n} hour ago"
 msgid_plural "{n} hours ago"
@@ -548,191 +542,191 @@ msgstr[0] "há {n} hora"
 msgstr[1] "há {n} horas"
 
 #. Translators: strftime format for a past date, e.g. "on 2026-09-28"
-#: matiz/usage_ui.py:56
+#: matiz/usage_ui.py:55
 msgid "on %Y-%m-%d"
 msgstr "em %d/%m/%Y"
 
 #. Translators: limit window of N hours, e.g. "5h"
-#: matiz/usage_ui.py:64
+#: matiz/usage_ui.py:63
 #, python-brace-format
 msgid "{n}h"
 msgstr "{n} h"
 
 #. Translators: limit window of N days, e.g. "3d"
-#: matiz/usage_ui.py:68
+#: matiz/usage_ui.py:67
 #, python-brace-format
 msgid "{n}d"
 msgstr "{n} d"
 
-#: matiz/usage_ui.py:74
+#: matiz/usage_ui.py:73
 msgid "AI usage (Claude Code, OpenCode, Codex…)"
 msgstr "Uso de IA (Claude Code, OpenCode, Codex…)"
 
 #. Translators: short label of the AI usage button in the header bar
-#: matiz/usage_ui.py:82 matiz/usage_ui.py:126
+#: matiz/usage_ui.py:81 matiz/usage_ui.py:129
 msgid "AI"
 msgstr "IA"
 
-#: matiz/usage_ui.py:89
+#: matiz/usage_ui.py:88
 msgid "Loading…"
 msgstr "Carregando…"
 
-#: matiz/usage_ui.py:132
+#: matiz/usage_ui.py:135
 msgid "7d"
 msgstr "7d"
 
-#: matiz/usage_ui.py:133
+#: matiz/usage_ui.py:136
 #, python-brace-format
 msgid "{name} {pct}%"
 msgstr "{name} {pct}%"
 
-#: matiz/usage_ui.py:149
+#: matiz/usage_ui.py:152
 #, python-brace-format
 msgid "{tool}: {n} open session"
 msgid_plural "{tool}: {n} open sessions"
 msgstr[0] "{tool}: {n} sessão aberta"
 msgstr[1] "{tool}: {n} sessões abertas"
 
-#: matiz/usage_ui.py:152
+#: matiz/usage_ui.py:155
 #, python-brace-format
 msgid "{sessions}, {n} working"
 msgstr "{sessions}, {n} trabalhando"
 
-#: matiz/usage_ui.py:154
+#: matiz/usage_ui.py:157
 msgid "AI usage — click for details"
 msgstr "Uso de IA — clique para detalhes"
 
-#: matiz/usage_ui.py:163
+#: matiz/usage_ui.py:166
 msgid "No AI tools found."
 msgstr "Nenhuma ferramenta de IA encontrada."
 
 #. Translators: strftime format for the time of the last refresh
-#: matiz/usage_ui.py:168
+#: matiz/usage_ui.py:171
 msgid "%H:%M:%S"
 msgstr "%H:%M:%S"
 
-#: matiz/usage_ui.py:169
+#: matiz/usage_ui.py:172
 #, python-brace-format
 msgid "Updated at {time} · data read from disk, nothing is sent"
 msgstr "Atualizado às {time} · dados lidos do disco, nada é enviado"
 
-#: matiz/usage_ui.py:171
+#: matiz/usage_ui.py:174
 msgid "Refresh"
 msgstr "Atualizar"
 
-#: matiz/usage_ui.py:187
+#: matiz/usage_ui.py:190
 #, python-brace-format
 msgid "{n} open"
 msgid_plural "{n} open"
 msgstr[0] "{n} aberta"
 msgstr[1] "{n} abertas"
 
-#: matiz/usage_ui.py:189
+#: matiz/usage_ui.py:192
 #, python-brace-format
 msgid "{open} · {n} working"
 msgstr "{open} · {n} trabalhando"
 
-#: matiz/usage_ui.py:191
+#: matiz/usage_ui.py:194
 msgid "not installed"
 msgstr "não instalado"
 
-#: matiz/usage_ui.py:193
+#: matiz/usage_ui.py:196
 #, python-brace-format
 msgid "last used {when}"
 msgstr "último uso {when}"
 
-#: matiz/usage_ui.py:200
+#: matiz/usage_ui.py:203
 msgid "No usage in the last 7 days."
 msgstr "Sem uso nos últimos 7 dias."
 
-#: matiz/usage_ui.py:207
+#: matiz/usage_ui.py:210
 #, python-brace-format
 msgid "Models (7 days): {models}"
 msgstr "Modelos (7 dias): {models}"
 
 #. Translators: {name} is a limit window name such as "5h" or "Weekly"
-#: matiz/usage_ui.py:215
+#: matiz/usage_ui.py:218
 #, python-brace-format
 msgid "{name} limit"
 msgstr "Limite {name}"
 
-#: matiz/usage_ui.py:223
+#: matiz/usage_ui.py:226
 msgid "%b %d %H:%M"
 msgstr "%d/%m %H:%M"
 
 #. Translators: strftime format for when a limit resets
-#: matiz/usage_ui.py:223
+#: matiz/usage_ui.py:226
 #, python-brace-format
 msgid "{pct} · resets {when}"
 msgstr "{pct} · zera {when}"
 
-#: matiz/usage_ui.py:231
+#: matiz/usage_ui.py:234
 #, python-brace-format
 msgid "Limits updated {when} (on every agent reply)"
 msgstr "Limites atualizados {when} (a cada resposta do agente)"
 
-#: matiz/usage_ui.py:245
+#: matiz/usage_ui.py:248
 msgid "Not installed"
 msgstr "Não instalado"
 
-#: matiz/usage_ui.py:245
+#: matiz/usage_ui.py:248
 #, python-brace-format
 msgid "To install: {command}"
 msgstr "Para instalar: {command}"
 
-#: matiz/usage_ui.py:250
+#: matiz/usage_ui.py:253
 msgid "Login: —"
 msgstr "Login: —"
 
-#: matiz/usage_ui.py:253
+#: matiz/usage_ui.py:256
 #, python-brace-format
 msgid "✓ Logged in · {plan} plan"
 msgstr "✓ Conectado · plano {plan}"
 
-#: matiz/usage_ui.py:255
+#: matiz/usage_ui.py:258
 msgid "✓ Logged in"
 msgstr "✓ Conectado"
 
-#: matiz/usage_ui.py:258
+#: matiz/usage_ui.py:261
 msgid "Not logged in"
 msgstr "Não conectado"
 
-#: matiz/usage_ui.py:260
+#: matiz/usage_ui.py:263
 msgid "Log in"
 msgstr "Entrar"
 
-#: matiz/usage_ui.py:260
+#: matiz/usage_ui.py:263
 msgid "Switch account"
 msgstr "Trocar conta"
 
-#: matiz/usage_ui.py:278
+#: matiz/usage_ui.py:281
 msgid "Plan limits: shown after Claude's next reply."
 msgstr "Limites do plano: aparecem após a próxima resposta do Claude."
 
-#: matiz/usage_ui.py:280
+#: matiz/usage_ui.py:283
 msgid "Disable"
 msgstr "Desativar"
 
-#: matiz/usage_ui.py:286
+#: matiz/usage_ui.py:289
 msgid ""
 "Plan limits (5h / weekly) disabled — Orca may have rewritten the setting."
 msgstr ""
 "Limites do plano (5 h / semanal) desativados — o Orca pode ter reescrito a "
 "configuração."
 
-#: matiz/usage_ui.py:287
+#: matiz/usage_ui.py:290
 msgid "Show plan limits (5h / weekly)"
 msgstr "Ver limites do plano (5 h / semanal)"
 
-#: matiz/usage_ui.py:289 matiz/usage_ui.py:306
+#: matiz/usage_ui.py:292 matiz/usage_ui.py:309
 msgid "Enable"
 msgstr "Ativar"
 
-#: matiz/usage_ui.py:299
+#: matiz/usage_ui.py:302
 msgid "Show Claude plan limits?"
 msgstr "Mostrar limites do plano do Claude?"
 
-#: matiz/usage_ui.py:300
+#: matiz/usage_ui.py:303
 msgid ""
 "Claude Code reports its plan limits (5h and weekly) to the status line "
 "command. Matiz will install a wrapper there that records the numbers and "
@@ -749,54 +743,58 @@ msgstr ""
 "Isso altera ~/.claude/settings.json (backup em settings.json.matiz-bak). "
 "Nenhuma senha ou token é lido. Dá para desativar a qualquer momento."
 
-#: matiz/usage_ui.py:322
+#: matiz/usage_ui.py:328
 msgid "7 days"
 msgstr "7 dias"
 
-#: matiz/usage_ui.py:322
+#: matiz/usage_ui.py:328
 msgid "Last 5h"
 msgstr "Últimas 5 h"
 
-#: matiz/usage_ui.py:322
+#: matiz/usage_ui.py:328
 msgid "Today"
 msgstr "Hoje"
 
-#: matiz/usage_ui.py:326
+#: matiz/usage_ui.py:332
 msgid "Messages"
 msgstr "Mensagens"
 
-#: matiz/usage_ui.py:327
+#: matiz/usage_ui.py:333
 msgid "Output tokens"
 msgstr "Tokens de saída"
 
-#: matiz/usage_ui.py:328
+#: matiz/usage_ui.py:334
 msgid "Input"
 msgstr "Entrada"
 
-#: matiz/usage_ui.py:329
+#: matiz/usage_ui.py:335
 msgid "Cache reads"
 msgstr "Lidos do cache"
 
-#: matiz/usage_ui.py:333
+#: matiz/usage_ui.py:339
 #, python-brace-format
 msgid "${amount}"
 msgstr "US$ {amount}"
 
 #. Translators: cost in US dollars; {amount} is already formatted (e.g. "1.25")
-#: matiz/usage_ui.py:333
+#: matiz/usage_ui.py:339
 msgid "Cost"
 msgstr "Custo"
 
 #. Translators: tooltip of an hourly usage bar, e.g. "14h: 1.2M tokens"
-#: matiz/usage_ui.py:356
+#: matiz/usage_ui.py:362
 #, python-brace-format
 msgid "{hour}h: {tokens} tokens"
 msgstr "{hour}h: {tokens} tokens"
 
-#: matiz/usage_ui.py:360
+#: matiz/usage_ui.py:366
 msgid "24 h ago"
 msgstr "24 h atrás"
 
-#: matiz/usage_ui.py:361
+#: matiz/usage_ui.py:367
 msgid "now"
 msgstr "agora"
+
+#, python-brace-format
+#~ msgid "Failed to start the shell: {error}"
+#~ msgstr "Falha ao iniciar a shell: {error}"

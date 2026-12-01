@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"regexp"
 	"runtime"
 	"slices"
 	"strconv"
@@ -156,6 +157,26 @@ func ClaudeSession(pid int) map[string]any {
 	return nil
 }
 
+var sessionIDRe = regexp.MustCompile(`^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$`)
+
+// ResumedSessionID is the conversation id in "claude --resume <id>" (or
+// -r <id>, --resume=<id>); "" without one (e.g. the bare --resume picker).
+func ResumedSessionID(argv []string) string {
+	for i, a := range argv {
+		var v string
+		switch {
+		case strings.HasPrefix(a, "--resume="):
+			v = strings.TrimPrefix(a, "--resume=")
+		case (a == "--resume" || a == "-r") && i+1 < len(argv):
+			v = argv[i+1]
+		}
+		if sessionIDRe.MatchString(v) {
+			return v
+		}
+	}
+	return ""
+}
+
 func matches(argv, prefix []string) bool {
 	return len(argv) >= len(prefix) && Basename(argv[0]) == prefix[0] && slices.Equal(argv[1:len(prefix)], prefix[1:])
 }
@@ -207,6 +228,11 @@ func ResumeFor(pid int, rerun [][]string) *Resume {
 				return &Resume{Argv: ClaudeResumeArgv(argv, id), Mode: "run", Kind: "claude",
 					Label: "Claude Code", Cwd: strp(c), SessionID: id}
 			}
+		} else if id := ResumedSessionID(argv); id != "" {
+			// Claude Code only writes <pid>.json once the session is used: a
+			// conversation Matiz has just resumed is still known by its argv.
+			return &Resume{Argv: ClaudeResumeArgv(argv, id), Mode: "run", Kind: "claude",
+				Label: "Claude Code", Cwd: strp(cwd), SessionID: id}
 		}
 	}
 	if rerun == nil {

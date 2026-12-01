@@ -110,6 +110,20 @@ func Enable(self string) error {
 	return writeJSON(SettingsPath(), settings, true)
 }
 
+// Upgrade re-installs the relay when it is enabled but points to another
+// program (the old Python bin/matiz-statusline, or a moved matiz-core),
+// keeping the original status line. Returns true if it changed settings.json.
+func Upgrade(self string) (bool, error) {
+	cmd := statusCommand(readSettings()["statusLine"])
+	if !strings.Contains(cmd, Mark) || strings.Contains(cmd, "'"+filepath.ToSlash(self)+"' statusline") {
+		return false, nil
+	}
+	if err := Disable(); err != nil {
+		return false, err
+	}
+	return true, Enable(self)
+}
+
 // Disable restores the original status line.
 func Disable() error {
 	settings := readSettings()

@@ -11,7 +11,7 @@ and Codex usage.
 - **Colored tabs.** Right-click the tab title (or press `Ctrl+Alt+1…8`) to pick a color. It
   shows up on the tab, as a stripe at the top, in the terminal background and in the window
   header.
-- **Persistent sessions.** A background process (`matiz-daemon`) owns the shells:
+- **Persistent sessions.** A background process (`matiz-core`) owns the shells:
   - when you **close the window**, everything keeps running; when you reopen it, each tab
     reconnects and the screen is redrawn;
   - when you **reboot**, Matiz recreates the tabs from the saved state: Claude Code comes
@@ -48,26 +48,25 @@ sudo apt install python3-gi gir1.2-gtk-4.0 gir1.2-adw-1 gir1.2-vte-3.91
 
 There are no PyPI dependencies.
 
-Optional: the session daemon also exists as **`matiz-core`**, written in Go, the first step of
-porting Matiz to macOS and Windows. When `bin/matiz-core` exists, Matiz uses it instead of
-the Python daemon (`MATIZ_CORE=python` forces the old one). To build it (Go ≥ 1.22):
+And Go ≥ 1.22 to build **`matiz-core`**, the cross-platform core shared with the future
+macOS and Windows apps: it owns the shells, finds out what runs in each pane and how to
+resume it, collects the AI usage and relays the Claude plan limits. The GTK window only
+draws; it gets all of that from `matiz-core` over a Unix socket.
 
 ```bash
-make -C core          # → bin/matiz-core
+make -C core          # → bin/matiz-core (required)
 make -C core test
 make -C core dist     # cross-compiles Linux, macOS and Windows (amd64 + arm64) into core/dist/
 ```
 
-Besides the daemon, `matiz-core` answers queries on the same socket, which the macOS and
-Windows apps will use instead of reading `/proc`: what runs in a pane and how to resume it
-(`info`), AI tool usage (`usage`) and the Claude plan limits relay. Try it with
-`bin/matiz-core query '{"op":"sessions"}'` or `bin/matiz-core usage`.
+Try it with `bin/matiz-core query '{"op":"sessions"}'` or `bin/matiz-core usage`.
 
 ## Installation
 
 ```bash
 git clone <repository-url> matiz
 cd matiz
+make -C core
 ./bin/matiz
 ```
 
@@ -138,11 +137,11 @@ read passwords or tokens and makes no network requests.
 
 **Claude plan limits.** Claude Code only exposes the plan limit percentages (5h, weekly…) to
 the command configured as its status line (`statusLine`). In the widget, the **Enable** button
-installs `bin/matiz-statusline` as a wrapper in `~/.claude/settings.json`: it records the
+installs `matiz-core statusline` as a wrapper in `~/.claude/settings.json`: it records the
 numbers for Matiz and passes its input, unchanged, to the status line that was already
 configured. A backup is written to `settings.json.matiz-bak` before any change; **Disable**
-restores the previous setting. If the Matiz folder is removed, the command falls back to the
-original status line.
+restores the previous setting. If `matiz-core` is moved or removed, the command falls back to the
+original status line (and an older relay is replaced when the daemon starts).
 
 ## Configuration
 
@@ -166,7 +165,7 @@ Optional, in `~/.config/matiz/config.json`:
 | Key | Effect |
 |---|---|
 | `rerun_extra` | Commands (argv prefixes) that may be re-run automatically on restore |
-| `persist_processes` | `false` disables the daemon: processes die when the window closes |
+| `persist_processes` | `false`: processes end when the window closes |
 | `saved_scrollback_lines` | Scrollback lines written to disk per pane |
 | `scrollback_lines` | Scrollback lines kept in memory per pane |
 | `font` | Terminal font (default: the system monospace font) |
@@ -179,7 +178,7 @@ Optional, in `~/.config/matiz/config.json`:
 ## How it works
 
 ```
-Matiz (GTK window)  ──Unix socket──▶  matiz-daemon  ──▶  one PTY per pane → shell → programs
+Matiz (GTK window)  ──Unix socket──▶  matiz-core  ──▶  one PTY per pane → shell → programs
 ```
 
 | File | Role |
@@ -187,14 +186,12 @@ Matiz (GTK window)  ──Unix socket──▶  matiz-daemon  ──▶  one PTY
 | `matiz/app.py` | Window, tabs, menus, shortcuts, notifications, save/restore cycle |
 | `matiz/tab.py` | Tab: color, title and pane tree (`Gtk.Paned`) |
 | `matiz/pane.py` | Pane: `Vte.Terminal`, daemon connection, links, detection of what is running |
-| `matiz/daemon.py` | Daemon that keeps PTYs alive and buffers recent output for redrawing |
-| `matiz/protocol.py` | Simple binary protocol between window and daemon |
-| `matiz/procinfo.py` | Reads `/proc`: foreground process, working directory, how to resume each program |
+| `matiz/client.py`, `matiz/protocol.py` | Connection and binary protocol to `matiz-core` |
+| `core/` | `matiz-core` (Go): PTYs, output buffer, process info, AI usage, plan limits |
 | `matiz/session.py` | On-disk state (atomic writes) and configuration |
 | `matiz/i18n.py`, `po/`, `locale/` | Translations (gettext) |
 | `matiz/filetree.py` | File tree sidebar |
-| `matiz/usage.py`, `matiz/usage_ui.py` | AI usage collection and display |
-| `matiz/claude_limits.py`, `bin/matiz-statusline` | Claude plan limits via `statusLine` |
+| `matiz/usage.py`, `matiz/usage_ui.py` | AI usage and plan limits display (data from `matiz-core`) |
 
 Files created at runtime (none of them inside the repository):
 
@@ -212,7 +209,7 @@ State is written atomically every 2 s, when the window closes and on SIGTERM.
 - Rebooting ends the processes: Matiz recreates the sessions, but a reply Claude was
   generating at that moment is interrupted.
 - Redrawing the screen on reconnect uses the last 4 MB of output of each pane.
-- After updating the code, close all tabs so a new daemon is started.
+- After updating `matiz-core`, close all tabs so a new daemon is started.
 - One window at a time.
 
 ## Translations
@@ -236,10 +233,11 @@ every translation is complete, keeps the placeholders and is compiled.
 ## Tests
 
 ```bash
-python3 -m unittest discover -s tests
+make -C core test                      # matiz-core
+python3 -m unittest discover -s tests  # window side + protocol against bin/matiz-core
 ```
 
-The daemon and process detection tests spawn real processes and use temporary directories;
+The daemon tests spawn real processes and use temporary directories;
 none of them touch the user's configuration.
 
 ## License

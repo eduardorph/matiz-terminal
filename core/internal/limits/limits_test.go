@@ -101,3 +101,29 @@ func TestAPIKeyLoginHasNoLimits(t *testing.T) {
 		t.Fatal("empty payload must record nothing")
 	}
 }
+
+func TestUpgradeReplacesOtherRelay(t *testing.T) {
+	dir := t.TempDir()
+	t.Setenv("MATIZ_CLAUDE_SETTINGS", filepath.Join(dir, "settings.json"))
+	t.Setenv("MATIZ_CONFIG_DIR", dir)
+	orig := map[string]any{"type": "command", "command": "orca-statusline"}
+	if err := writeJSON(originalFile(), map[string]any{"statusLine": orig}, false); err != nil {
+		t.Fatal(err)
+	}
+	old := map[string]any{"type": "command", "command": "if [ -f '/x/bin/matiz-statusline' ]; then exec python3 '/x/bin/matiz-statusline'; else orca-statusline\nfi"}
+	if err := writeJSON(SettingsPath(), map[string]any{"statusLine": old, "other": 1}, true); err != nil {
+		t.Fatal(err)
+	}
+	changed, err := Upgrade("/opt/matiz-core")
+	if err != nil || !changed {
+		t.Fatalf("Upgrade: changed=%v err=%v", changed, err)
+	}
+	s := readSettings()
+	cmd := statusCommand(s["statusLine"])
+	if !strings.Contains(cmd, "'/opt/matiz-core' statusline") || !strings.Contains(cmd, "orca-statusline") || s["other"] == nil {
+		t.Fatalf("unexpected settings after upgrade: %v", s)
+	}
+	if changed, _ := Upgrade("/opt/matiz-core"); changed {
+		t.Fatal("second Upgrade should be a no-op")
+	}
+}

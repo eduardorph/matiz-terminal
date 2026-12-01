@@ -15,7 +15,7 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Vte", "3.91")
 from gi.repository import Gdk, Gio, GLib, Gtk, Pango, Vte  # noqa: E402
 
-from . import client, procinfo, protocol, session  # noqa: E402
+from . import client, protocol, session  # noqa: E402
 from .i18n import _, fmt_time  # noqa: E402
 
 # Nord palette (background, foreground and 16 ANSI colors)
@@ -216,13 +216,22 @@ class Pane(Gtk.Box):
             return None
         return ("file", path, line, col)
 
+    def core_info(self, rerun_extra=None) -> dict | None:
+        """What runs in this pane, from matiz-core. None if it does not answer."""
+        if not self.shell_pid:
+            return None
+        req = {"op": "info", "id": self.pane_id}
+        if rerun_extra:
+            req["rerun_extra"] = rerun_extra  # added to matiz-core's default list
+        info = client.core_query(req)
+        if not info or info.get("error"):
+            return None
+        return info
+
     def current_dir(self) -> str:
         """Directory of the foreground program (or of the shell)."""
-        if self.shell_pid:
-            fg = procinfo.foreground_pid_of(self.shell_pid)
-            d = procinfo.read_cwd(fg) if fg else None
-            return d or procinfo.read_cwd(self.shell_pid) or self.cwd
-        return self.cwd
+        info = self.core_info()
+        return (info or {}).get("cwd") or self.cwd
 
     # ---------- process ----------
     def _env(self) -> list[str]:
@@ -237,26 +246,14 @@ class Pane(Gtk.Box):
         self._pending_resume = resume
         self._resume_typed = False
         self._pending_scrollback = scrollback
-        if self.window.use_daemon:
-            try:
-                self._start_daemon()
-                return
-            except OSError as e:
-                print(f"matiz: daemon unavailable ({e}); using local mode", file=sys.stderr)
-        self._start_local()
+        try:
+            self._start_daemon()
+        except OSError as e:
+            print(f"matiz: {e}", file=sys.stderr)
+            text = _("matiz-daemon: {error}").format(error=e)
+            self.term.feed(f"\r\n\x1b[31m{text}\x1b[0m\r\n".encode())
 
-    # --- local mode: VTE owns the PTY (processes die with the window) ---
-    def _start_local(self):
-        if self._pending_scrollback:
-            self._feed_scrollback(self._pending_scrollback)
-            self._pending_scrollback = None
-        shell = os.environ.get("SHELL") or "/bin/bash"
-        self.term.spawn_async(
-            Vte.PtyFlags.DEFAULT, self.cwd, [shell], self._env(),
-            GLib.SpawnFlags.DEFAULT, None, None, -1, None, self._on_spawned, None,
-        )
-
-    # --- daemon mode: matiz-daemon owns the PTY (processes survive) ---
+    # --- matiz-core owns the PTY (processes survive the window) ---
     def _start_daemon(self):
         sock = client.connect()
         self.sock = sock
@@ -412,16 +409,6 @@ class Pane(Gtk.Box):
         banner = f"\x1b[38;2;136;192;208m── {text} ──\x1b[0m"
         self.term.feed(f"\x1b[2m{body}\x1b[0m\r\n{banner}\r\n".encode())
 
-    def _on_spawned(self, _term, pid, error, *_args):
-        if error is not None or pid <= 0:
-            msg = getattr(error, "message", str(error))
-            text = _("Failed to start the shell: {error}").format(error=msg)
-            self.term.feed(f"\r\n\x1b[31m{text}\x1b[0m\r\n".encode())
-            return
-        self.shell_pid = pid
-        if self._pending_resume:
-            GLib.timeout_add(1500, self._type_resume)
-
     def _on_contents_changed(self, *_):
         self.dirty = True
         if self._pending_resume and self.shell_pid and not self._resume_typed:
@@ -433,7 +420,7 @@ class Pane(Gtk.Box):
             return False
         self._resume_typed = True
         self._pending_resume = None
-        text = procinfo.command_line(r["argv"])
+        text = shlex.join(r["argv"])
         rcwd = r.get("cwd")
         if r.get("kind") == "claude" and rcwd and os.path.realpath(rcwd) != os.path.realpath(self.cwd):
             text = f"cd {shlex.quote(rcwd)} && {text}"
@@ -448,13 +435,16 @@ class Pane(Gtk.Box):
         self.shell_pid = None
         self.window.on_pane_exited(self)
 
-    def probe(self, rerun, authoritative=False):
+    def probe(self, rerun_extra, authoritative=False):
         """Updates cwd/foreground process/resume command and detects events
         for notifications (long command finished, Claude finished replying)."""
         if not self.shell_pid or self.exited:
             return
-        fg = procinfo.foreground_pid_of(self.shell_pid)
-        cand = procinfo.resume_for(fg, rerun) if fg else None
+        info = self.core_info(rerun_extra)
+        if info is None:
+            return  # matiz-core not answering: keep what we knew
+        fg = info.get("fg_pid")
+        cand = info.get("resume")
         now = time.monotonic()
 
         # --- did a long command finish? ---
@@ -462,7 +452,10 @@ class Pane(Gtk.Box):
             self.busy_since = now
             # Claude stays in the foreground all the time: it has its own notification
             is_claude = bool(cand and cand.get("kind") == "claude")
-            self.busy_cmd = procinfo.command_line(cand["argv"]) if cand and not is_claude else None
+            if cand and not is_claude:
+                self.busy_cmd = info.get("command") or shlex.join(cand["argv"])
+            else:
+                self.busy_cmd = None
         elif not fg and self.busy_since is not None:
             took = now - self.busy_since
             cmd = self.busy_cmd
@@ -473,8 +466,7 @@ class Pane(Gtk.Box):
         # --- did Claude finish replying? ---
         status = None
         if cand and cand.get("kind") == "claude":
-            sess = procinfo.claude_session(fg)
-            status = (sess or {}).get("status")
+            status = info.get("claude_status")
         if status == "busy" and self.claude_status != "busy":
             self.claude_busy_since = now
         elif self.claude_status == "busy" and status and status != "busy":
@@ -492,7 +484,7 @@ class Pane(Gtk.Box):
             if authoritative or self._misses >= 3:
                 self.resume = None
         self.fg_name = cand["label"] if cand else None
-        shell_cwd = procinfo.read_cwd(self.shell_pid)
+        shell_cwd = info.get("shell_cwd") or info.get("osc_cwd")
         if self.resume and self.resume.get("kind") == "claude" and self.resume.get("cwd"):
             self.cwd = self.resume["cwd"]
         elif shell_cwd:

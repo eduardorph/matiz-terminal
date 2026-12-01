@@ -15,7 +15,6 @@ from gi.repository import Adw  # noqa: E402
 
 import re  # noqa: E402
 
-from . import claude_limits as CL  # noqa: E402
 from . import usage as U  # noqa: E402
 from .i18n import _, fmt_decimal, fmt_time, ngettext  # noqa: E402
 
@@ -96,6 +95,7 @@ class UsageButton(Gtk.MenuButton):
 
         self.run_in_new_tab = run_in_new_tab
         self._busy = False
+        self._refresh_auth = False
         self._data: list[U.ToolUsage] = []
         self._updated = 0.0
         self.refresh()
@@ -106,13 +106,16 @@ class UsageButton(Gtk.MenuButton):
         if self._busy:
             return
         self._busy = True
+        refresh_auth, self._refresh_auth = self._refresh_auth, False
 
         def work():
             try:
-                data = U.collect()
+                data = U.collect(refresh_auth)
             except Exception as e:  # never take the terminal down
-                data = []
+                data = None
                 print(f"matiz: failed to collect usage: {e}")
+            if data is None:  # matiz-core not answering: keep what is shown
+                data = self._data
             GLib.idle_add(self._apply, data)
 
         threading.Thread(target=work, daemon=True, name="matiz-usage").start()
@@ -267,7 +270,7 @@ class UsageButton(Gtk.MenuButton):
 
     def _login(self, cmd):
         self.popover.popdown()
-        CL.forget_auth_cache()
+        self._refresh_auth = True
         self.run_in_new_tab(cmd)
 
     # ---------- Claude plan limits ----------
@@ -280,11 +283,11 @@ class UsageButton(Gtk.MenuButton):
             off = Gtk.Button(label=_("Disable"), halign=Gtk.Align.END, hexpand=True)
             off.add_css_class("flat")
             off.add_css_class("caption")
-            off.connect("clicked", lambda *_: (CL.disable(), self.refresh()))
+            off.connect("clicked", lambda *_: self._set_limits(False))
             row.append(off)
             return row
         msg = (_("Plan limits (5h / weekly) disabled — Orca may have rewritten the setting.")
-               if CL.read_limits() else _("Show plan limits (5h / weekly)"))
+               if t.limits_seen else _("Show plan limits (5h / weekly)"))
         row.append(_label(msg, "caption", wrap=True))
         on = Gtk.Button(label=_("Enable"), halign=Gtk.Align.END, hexpand=True, valign=Gtk.Align.CENTER)
         on.add_css_class("suggested-action")
@@ -308,14 +311,17 @@ class UsageButton(Gtk.MenuButton):
 
         def resp(_d, r):
             if r == "ok":
-                try:
-                    CL.enable()
-                except OSError as e:
-                    print(f"matiz: failed to enable limits: {e}")
-                self.refresh()
+                self._set_limits(True)
 
         dlg.connect("response", resp)
         dlg.present(self.get_root())
+
+    def _set_limits(self, on: bool):
+        try:
+            U.set_limits(on)
+        except OSError as e:
+            print(f"matiz: failed to {'enable' if on else 'disable'} limits: {e}")
+        self.refresh()
 
     def _table(self, t: U.ToolUsage) -> Gtk.Widget:
         g = Gtk.Grid(column_spacing=18, row_spacing=4)

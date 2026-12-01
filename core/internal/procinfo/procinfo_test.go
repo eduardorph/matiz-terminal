@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"runtime"
 	"slices"
+	"strings"
 	"testing"
 	"time"
 )
@@ -137,5 +138,25 @@ func TestProcsNamed(t *testing.T) {
 	spawn(t, "", argv[0], argv...)
 	if n := ProcsNamed(argv[0]); n < 1 {
 		t.Fatalf("ProcsNamed(%s) = %d", argv[0], n)
+	}
+}
+
+func TestResumedSessionID(t *testing.T) {
+	id := "6cf55d7c-e9ca-447d-8f96-de0e919f28f9"
+	for argv, want := range map[string]string{
+		"claude --model fable --resume " + id: id,
+		"claude -r " + id:                     id,
+		"claude --resume=" + id:               id,
+		"claude --resume":                     "",
+		"claude --resume fix-the-bug":         "",
+		"claude " + id:                        "",
+	} {
+		if got := ResumedSessionID(strings.Fields(argv)); got != want {
+			t.Errorf("%q: got %q, want %q", argv, got, want)
+		}
+	}
+	got := ClaudeResumeArgv(strings.Fields("claude --model fable --resume "+id), id)
+	if strings.Join(got, " ") != "claude --model fable --resume "+id {
+		t.Errorf("resume argv not stable: %v", got)
 	}
 }

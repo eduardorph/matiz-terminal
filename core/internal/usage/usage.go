@@ -109,6 +109,7 @@ type ToolUsage struct {
 	Auth          *limits.Auth    `json:"auth"`
 	LimitsEnabled bool            `json:"limits_enabled"`
 	LimitsUpdated *float64        `json:"limits_updated"`
+	LimitsSeen    bool            `json:"limits_seen"` // Claude: limits were recorded at some point (even if now disabled)
 	records       []rec
 }
 
@@ -297,8 +298,10 @@ func (s *claudeSource) collect(now float64) *ToolUsage {
 	}
 	t.Auth = limits.AuthStatus("claude")
 	t.LimitsEnabled = limits.IsEnabled()
+	lim := limits.Read()
+	t.LimitsSeen = lim != nil
 	if t.LimitsEnabled {
-		if lim := limits.Read(); lim != nil {
+		if lim != nil {
 			t.LimitsUpdated = fp(lim.Updated)
 			for _, w := range lim.Windows {
 				t.Limits = append(t.Limits, Limit{Name: w.Name, Pct: w.Pct, ResetsAt: w.ResetsAt})

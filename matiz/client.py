@@ -1,11 +1,10 @@
-"""Connection to matiz-daemon (starts the daemon if it is not running)."""
+"""Connection to matiz-core, the session daemon (started if it is not running)."""
 from __future__ import annotations
 
 import os
 import shutil
 import socket
 import subprocess
-import sys
 import time
 from pathlib import Path
 
@@ -25,11 +24,8 @@ def _try_connect() -> socket.socket | None:
 
 
 def core_binary() -> str | None:
-    """matiz-core (Go), if built: $MATIZ_CORE, bin/matiz-core or on PATH.
-    MATIZ_CORE=python forces the Python daemon."""
+    """matiz-core: $MATIZ_CORE, bin/matiz-core or on PATH."""
     env = os.environ.get("MATIZ_CORE")
-    if env == "python":
-        return None
     for cand in (env, str(Path(PROJECT_ROOT) / "bin" / "matiz-core"), shutil.which("matiz-core")):
         if cand and os.path.isfile(cand) and os.access(cand, os.X_OK):
             return cand
@@ -38,20 +34,10 @@ def core_binary() -> str | None:
 
 def start_daemon():
     core = core_binary()
-    if core:
-        subprocess.run([core, "daemon", "--detach"], stdin=subprocess.DEVNULL, check=False)
-        return
-    rd = P.runtime_dir()
-    rd.mkdir(parents=True, exist_ok=True, mode=0o700)
-    env = dict(os.environ)
-    env["PYTHONPATH"] = PROJECT_ROOT + (":" + env["PYTHONPATH"] if env.get("PYTHONPATH") else "")
-    log = open(rd / "daemon.log", "ab")
-    # setsid -f: the daemon is independent from the window (survives closing it)
-    subprocess.run(
-        ["setsid", "-f", sys.executable, "-m", "matiz.daemon"],
-        cwd="/", env=env, stdin=subprocess.DEVNULL, stdout=log, stderr=log, check=False,
-    )
-    log.close()
+    if not core:
+        raise OSError("matiz-core not found (build it with: make -C core)")
+    # --detach: the daemon is independent from the window (survives closing it)
+    subprocess.run([core, "daemon", "--detach"], stdin=subprocess.DEVNULL, check=False)
 
 
 def connect(timeout: float = 4.0) -> socket.socket:
@@ -65,12 +51,12 @@ def connect(timeout: float = 4.0) -> socket.socket:
         if s:
             return s
         time.sleep(0.05)
-    raise OSError("could not connect to matiz-daemon")
+    raise OSError("could not connect to matiz-core")
 
 
 def query(req: dict, timeout: float = 1.0) -> dict | None:
-    """One-shot query to matiz-core (op "info", "procs_named", "sessions").
-    None if the daemon is not running or does not support queries (Python daemon)."""
+    """One-shot query to matiz-core (op "info", "usage", "sessions"...).
+    None if the daemon is not running."""
     import json
     s = _try_connect()
     if not s:
@@ -90,3 +76,21 @@ def query(req: dict, timeout: float = 1.0) -> dict | None:
         return None
     finally:
         s.close()
+
+
+# When the daemon does not answer, stop asking for a few seconds instead of
+# waiting for the timeout on every probe (it is restarted by the panes).
+_core_down_until = 0.0
+CORE_RETRY_S = 5.0
+
+
+def core_query(req: dict, timeout: float = 1.0) -> dict | None:
+    """query() with a short back-off while the daemon is not answering.
+    Answers carrying "error" are returned as they are."""
+    global _core_down_until
+    if time.monotonic() < _core_down_until:
+        return None
+    ans = query(req, timeout)
+    if ans is None:
+        _core_down_until = time.monotonic() + CORE_RETRY_S
+    return ans

@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"os"
 	"runtime"
+	"slices"
 	"time"
 
 	"matiz/core/internal/limits"
@@ -17,7 +18,9 @@ var usageCollector = usage.NewCollector()
 
 // query answers a 'Q' request (on any connection, attached or not):
 //
-//	{"op":"info","id":<session>,"rerun":[[...]]?}  what runs in that session
+//	{"op":"info","id":<session>,"rerun":[[...]]?,"rerun_extra":[[...]]?}
+//	                                               what runs in that session; "rerun" replaces
+//	                                               the default list, "rerun_extra" extends it
 //	{"op":"procs_named","name":"codex"}            how many such processes run
 //	{"op":"sessions"}                              ids of the live sessions
 //	{"op":"usage","refresh_auth"?:bool}            AI tool usage (see package usage)
@@ -30,6 +33,7 @@ func (d *Daemon) query(payload []byte) map[string]any {
 		ID          string     `json:"id"`
 		Name        string     `json:"name"`
 		Rerun       [][]string `json:"rerun"`
+		RerunExtra  [][]string `json:"rerun_extra"`
 		RefreshAuth bool       `json:"refresh_auth"`
 	}
 	if err := json.Unmarshal(payload, &req); err != nil {
@@ -37,7 +41,11 @@ func (d *Daemon) query(payload []byte) map[string]any {
 	}
 	switch req.Op {
 	case "info":
-		return d.info(req.ID, req.Rerun)
+		rerun := req.Rerun
+		if rerun == nil && len(req.RerunExtra) > 0 {
+			rerun = append(slices.Clone(procinfo.DefaultRerun), req.RerunExtra...)
+		}
+		return d.info(req.ID, rerun)
 	case "procs_named":
 		return map[string]any{"op": req.Op, "count": procinfo.ProcsNamed(req.Name)}
 	case "usage":

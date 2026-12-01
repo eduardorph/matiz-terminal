@@ -1,9 +1,9 @@
 name: matiz-core
 on:
   push:
-    paths: ["core/**", "matiz/protocol.py", "matiz/daemon.py", "tests/test_daemon.py", ".github/workflows/core.yml"]
+    paths: ["core/**", "matiz/protocol.py", "tests/test_daemon.py", ".github/workflows/core.yml"]
   pull_request:
-    paths: ["core/**", "matiz/protocol.py", "matiz/daemon.py", "tests/test_daemon.py", ".github/workflows/core.yml"]
+    paths: ["core/**", "matiz/protocol.py", "tests/test_daemon.py", ".github/workflows/core.yml"]
 
 jobs:
   test:
@@ -22,12 +22,12 @@ jobs:
           go-version-file: core/go.mod
       - run: go vet ./...
       - run: go test -v ./...
-      - name: Python daemon suite against matiz-core (Linux)
+      - name: Protocol suite (Python client) against matiz-core (Linux)
         if: runner.os == 'Linux'
         working-directory: .
         run: |
           make -C core build
-          MATIZ_DAEMON_CMD="$PWD/bin/matiz-core daemon" python3 -m unittest -v tests.test_daemon
+          python3 -m unittest -v tests.test_daemon
 
   dist:
     needs: test

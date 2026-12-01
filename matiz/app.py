@@ -14,7 +14,7 @@ gi.require_version("Adw", "1")
 gi.require_version("Vte", "3.91")
 from gi.repository import Adw, Gdk, Gio, GLib, Gtk  # noqa: E402
 
-from . import procinfo, session  # noqa: E402
+from . import session  # noqa: E402
 from .i18n import N_, _, ngettext, setup  # noqa: E402
 from .filetree import FileTree  # noqa: E402
 from .pane import Pane  # noqa: E402
@@ -53,14 +53,14 @@ class MatizWindow(Adw.ApplicationWindow):
         self.config = session.load_config()
         if self.config.get("language"):
             setup(str(self.config["language"]))
-        self.rerun = procinfo.DEFAULT_RERUN + [
-            r for r in self.config.get("rerun_extra", []) if isinstance(r, list) and r
-        ]
+        # Programs re-run on restore, besides matiz-core's default list.
+        self.rerun = [r for r in self.config.get("rerun_extra", []) if isinstance(r, list) and r]
         self.max_lines = int(self.config.get("saved_scrollback_lines", 3000))
         self.notify_after = float(self.config.get("notify_after_seconds", 10))
-        # Processes survive closing the window (matiz-daemon). Disable with
-        # "persist_processes": false in the config or MATIZ_NO_DAEMON=1.
-        self.use_daemon = bool(self.config.get("persist_processes", True)) and not os.environ.get("MATIZ_NO_DAEMON")
+        # Processes survive closing the window (they live in matiz-core). With
+        # "persist_processes": false in the config or MATIZ_NO_DAEMON=1 they
+        # are ended when the window closes.
+        self.persist = bool(self.config.get("persist_processes", True)) and not os.environ.get("MATIZ_NO_DAEMON")
         self.quitting = False
         self._menu_page = None
         self._last_state_text = None
@@ -974,6 +974,9 @@ class MatizWindow(Adw.ApplicationWindow):
                 self.save(authoritative=True)
             finally:
                 self.quitting = True
+            if not self.persist:
+                for p in self.all_panes():
+                    p.kill_session()
         return False
 
     def _debug_dump(self):

@@ -2,7 +2,6 @@ import json
 import os
 import socket
 import subprocess
-import sys
 import tempfile
 import time
 import unittest
@@ -11,8 +10,8 @@ from pathlib import Path
 from matiz import protocol as P
 
 ROOT = Path(__file__).resolve().parent.parent
-# MATIZ_DAEMON_CMD="bin/matiz-core daemon" runs this suite against the Go daemon.
-DAEMON_CMD = os.environ.get("MATIZ_DAEMON_CMD", "").split() or [sys.executable, "-m", "matiz.daemon"]
+# Runs against matiz-core (make -C core); MATIZ_DAEMON_CMD overrides the command.
+DAEMON_CMD = os.environ.get("MATIZ_DAEMON_CMD", "").split() or [str(ROOT / "bin" / "matiz-core"), "daemon"]
 
 
 def is_dead(pid):

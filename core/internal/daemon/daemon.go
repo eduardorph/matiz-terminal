@@ -11,6 +11,7 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
+	"log"
 	"net"
 	"os"
 	"path/filepath"
@@ -19,6 +20,7 @@ import (
 	"sync"
 	"time"
 
+	"matiz/core/internal/limits"
 	"matiz/core/internal/protocol"
 	"matiz/core/internal/ptyproc"
 )
@@ -419,6 +421,14 @@ func Run(path string) error {
 		return nil // another daemon is starting
 	}
 	defer unlock()
+
+	if self, err := os.Executable(); err == nil {
+		if changed, err := limits.Upgrade(self); err != nil {
+			log.Printf("limits relay upgrade: %v", err)
+		} else if changed {
+			log.Printf("limits relay now runs %s statusline", self)
+		}
+	}
 
 	_ = os.Remove(path)
 	ln, err := net.Listen("unix", path)
