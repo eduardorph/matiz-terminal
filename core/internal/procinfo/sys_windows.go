@@ -87,3 +87,13 @@ func alive(pid int) bool {
 	ev, _ := windows.WaitForSingleObject(h, 0)
 	return ev == uint32(windows.WAIT_TIMEOUT)
 }
+
+// terminate: Windows has no SIGTERM; console programs are ended outright.
+func terminate(pid int) error {
+	h, err := windows.OpenProcess(windows.PROCESS_TERMINATE, false, uint32(pid))
+	if err != nil {
+		return err
+	}
+	defer windows.CloseHandle(h)
+	return windows.TerminateProcess(h, 1)
+}

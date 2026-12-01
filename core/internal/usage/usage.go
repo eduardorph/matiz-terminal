@@ -28,6 +28,7 @@ import (
 
 	_ "modernc.org/sqlite"
 
+	"matiz/core/internal/accounts"
 	"matiz/core/internal/limits"
 	"matiz/core/internal/paths"
 	"matiz/core/internal/procinfo"
@@ -94,22 +95,24 @@ type ModelShare struct {
 }
 
 type ToolUsage struct {
-	ID            string          `json:"id"`
-	Name          string          `json:"name"`
-	Installed     bool            `json:"installed"`
-	HasData       bool            `json:"has_data"`
-	Windows       map[string]*Agg `json:"windows"` // "5h", "today", "7d"
-	Models        []ModelShare    `json:"models"`  // last 7 days
-	Hourly        [24]int64       `json:"hourly"`  // last 24 h (tokens), oldest first
-	Active        int             `json:"active"`
-	Busy          int             `json:"busy"`
-	Limits        []Limit         `json:"limits"`
-	Note          *Note           `json:"note"`
-	LastUsed      *float64        `json:"last_used"`
-	Auth          *limits.Auth    `json:"auth"`
-	LimitsEnabled bool            `json:"limits_enabled"`
-	LimitsUpdated *float64        `json:"limits_updated"`
-	LimitsSeen    bool            `json:"limits_seen"` // Claude: limits were recorded at some point (even if now disabled)
+	ID            string             `json:"id"`
+	Name          string             `json:"name"`
+	Installed     bool               `json:"installed"`
+	HasData       bool               `json:"has_data"`
+	Windows       map[string]*Agg    `json:"windows"` // "5h", "today", "7d"
+	Models        []ModelShare       `json:"models"`  // last 7 days
+	Hourly        [24]int64          `json:"hourly"`  // last 24 h (tokens), oldest first
+	Active        int                `json:"active"`
+	Busy          int                `json:"busy"`
+	Limits        []Limit            `json:"limits"`
+	Note          *Note              `json:"note"`
+	LastUsed      *float64           `json:"last_used"`
+	Auth          *limits.Auth       `json:"auth"`
+	LimitsEnabled bool               `json:"limits_enabled"`
+	LimitsUpdated *float64           `json:"limits_updated"`
+	LimitsSeen    bool               `json:"limits_seen"` // Claude: limits were recorded at some point (even if now disabled)
+	Accounts      []accounts.Account `json:"accounts"`    // saved logins, active first (package accounts)
+	AccountsNote  string             `json:"accounts_note,omitempty"`
 	records       []rec
 }
 
@@ -527,6 +530,16 @@ func (c *Collector) Collect(now time.Time) []*ToolUsage {
 			return t.Models[a].Model < t.Models[b].Model
 		})
 		if t.Installed || t.HasData {
+			t.Accounts = []accounts.Account{}
+			if accounts.Supported(t.ID) && t.Installed {
+				list, err := accounts.List(t.ID)
+				if list != nil {
+					t.Accounts = list
+				}
+				if err != nil {
+					t.AccountsNote = err.Error()
+				}
+			}
 			out = append(out, t)
 		}
 	}

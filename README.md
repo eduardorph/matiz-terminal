@@ -135,6 +135,17 @@ Login status is checked with the official commands (`claude auth status`, `codex
 the **Log in** button opens a tab running `claude auth login` / `codex login`. Matiz does not
 read passwords or tokens and makes no network requests.
 
+**Several accounts.** Each tool's card lists the accounts Matiz has seen, with the one in use
+marked. **Use** switches Claude Code, Codex or OpenCode to another account for everything;
+**Add account** saves the current login, logs out and opens the tool's own login in a new tab.
+Only the login is swapped: conversations, settings, MCP servers and plugins stay shared.
+Sessions of that tool open in Matiz are closed and reopened with the new account (Claude
+conversations are resumed); sessions outside Matiz keep the old account until restarted.
+`matiz-core` keeps a copy of each login (the files the tool itself writes: `claudeAiOauth` in
+`~/.claude/.credentials.json` plus `oauthAccount` in `~/.claude.json`, `~/.codex/auth.json`,
+OpenCode's `auth.json`) in `~/.config/matiz/accounts/`, readable only by you. Not yet on
+macOS for Claude Code, which keeps its login in the Keychain.
+
 **Claude plan limits.** Claude Code only exposes the plan limit percentages (5h, weekly…) to
 the command configured as its status line (`statusLine`). In the widget, the **Enable** button
 installs `matiz-core statusline` as a wrapper in `~/.claude/settings.json`: it records the

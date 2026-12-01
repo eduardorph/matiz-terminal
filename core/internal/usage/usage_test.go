@@ -15,6 +15,11 @@ func TestClaudeAndCodexLogs(t *testing.T) {
 	t.Setenv("MATIZ_CODEX_SESSIONS", filepath.Join(d, "codex"))
 	t.Setenv("MATIZ_OPENCODE_DB", filepath.Join(d, "none.db"))
 	t.Setenv("MATIZ_CLAUDE_SETTINGS", filepath.Join(d, "settings.json"))
+	t.Setenv("MATIZ_CONFIG_DIR", filepath.Join(d, "config")) // saved accounts
+	t.Setenv("MATIZ_STATE_DIR", filepath.Join(d, "state"))
+	t.Setenv("CLAUDE_CONFIG_DIR", filepath.Join(d, "claude"))
+	t.Setenv("CODEX_HOME", filepath.Join(d, "codexhome"))
+	t.Setenv("MATIZ_OPENCODE_DATA", filepath.Join(d, "opencode"))
 	t.Setenv("PATH", d) // no claude/codex binaries → no auth calls
 
 	now := time.Now()

@@ -14,7 +14,7 @@ gi.require_version("Adw", "1")
 gi.require_version("Vte", "3.91")
 from gi.repository import Adw, Gdk, Gio, GLib, Gtk  # noqa: E402
 
-from . import session  # noqa: E402
+from . import client, session  # noqa: E402
 from .i18n import N_, _, ngettext, setup  # noqa: E402
 from .filetree import FileTree  # noqa: E402
 from .pane import Pane  # noqa: E402
@@ -105,7 +105,8 @@ class MatizWindow(Adw.ApplicationWindow):
         header.pack_end(menu_btn)
         if self.config.get("usage_widget", True):
             from .usage_ui import UsageButton
-            self.usage_btn = UsageButton(run_in_new_tab=self.run_in_new_tab)
+            self.usage_btn = UsageButton(run_in_new_tab=self.run_in_new_tab,
+                                         change_account=self.change_account)
             header.pack_end(self.usage_btn)
 
         self.toasts = Adw.ToastOverlay(child=self.view)
@@ -513,6 +514,90 @@ class MatizWindow(Adw.ApplicationWindow):
             p._resume_typed = False
             if p.shell_pid:  # the shell is already up (fast local mode)
                 GLib.timeout_add(600, p._type_resume)
+
+    # ---------- AI tool accounts ----------
+    def _panes_running(self, tool: str) -> list:
+        """Panes whose foreground program is that AI tool."""
+        out = []
+        for p in self.all_panes():
+            r = p.resume or {}
+            if (r.get("kind") == "claude") if tool == "claude" else (r.get("label") == tool):
+                out.append(p)
+        return out
+
+    def change_account(self, tool: str, account_id: str | None):
+        """Switches the active login of an AI tool (account_id) or, with None,
+        logs out and opens the tool's login in a new tab to add another one.
+        Sessions of that tool open in Matiz are closed first (they keep the old
+        login in memory and would write it back) and reopened afterwards."""
+        names = {"claude": "Claude Code", "codex": "Codex", "opencode": "OpenCode"}
+        panes = self._panes_running(tool)
+        if not panes:
+            self._do_change_account(tool, account_id, [])
+            return
+        busy = sum(1 for p in panes if p.claude_status == "busy")
+        body = ngettext(
+            "{n} {tool} session is open in Matiz. It will be closed and reopened with the new account.",
+            "{n} {tool} sessions are open in Matiz. They will be closed and reopened with the new account.",
+            len(panes)).format(n=len(panes), tool=names.get(tool, tool))
+        if tool == "claude":
+            body += " " + _("Conversations are resumed where they were.")
+        else:
+            body += " " + _("The command is run again, starting a new conversation.")
+        if account_id is None:
+            body += " " + _("After you log in, press Enter in each of them.")
+        if busy:
+            body += "\n\n" + ngettext("{n} of them is still working: that reply will be interrupted.",
+                                       "{n} of them are still working: those replies will be interrupted.",
+                                       busy).format(n=busy)
+        body += "\n\n" + _("Sessions running outside Matiz keep the previous account until restarted.")
+        dlg = Adw.AlertDialog(heading=_("Switch account?") if account_id else _("Add account?"), body=body)
+        dlg.add_response("cancel", _("Cancel"))
+        dlg.add_response("ok", _("Switch") if account_id else _("Log out and add"))
+        dlg.set_response_appearance("ok", Adw.ResponseAppearance.DESTRUCTIVE if busy
+                                    else Adw.ResponseAppearance.SUGGESTED)
+        dlg.connect("response", lambda _d, r: r == "ok" and self._do_change_account(tool, account_id, panes))
+        dlg.present(self)
+
+    def _do_change_account(self, tool, account_id, panes):
+        from . import usage as U
+        saved = [(p, dict(p.resume)) for p in panes if p.resume]
+        for p, _r in saved:
+            client.core_query({"op": "stop_fg", "id": p.pane_id})
+        deadline = time.monotonic() + 8
+
+        def stopped() -> bool:
+            return all(not (p.core_info() or {}).get("fg_pid") for p, _r in saved)
+
+        def go():
+            if saved and not stopped() and time.monotonic() < deadline:
+                return True  # poll again
+            if saved and not stopped():
+                self.toast(_("Some sessions did not close; switching anyway"))
+            try:
+                if account_id:
+                    U.accounts_op("accounts_switch", tool, account_id)
+                else:
+                    U.accounts_op("accounts_logout", tool)
+            except OSError as e:
+                self.toast(_("Could not switch account: {error}").format(error=e))
+            for p, r in saved:
+                if p.exited:
+                    continue
+                # logged out (adding an account): leave the command typed, waiting for Enter
+                r["mode"] = "run" if account_id else "suggest"
+                p.resume = None
+                p._pending_resume = r
+                p._resume_typed = False
+                p._type_resume()
+            if account_id is None and tool in U.LOGIN_COMMANDS:
+                self.run_in_new_tab(U.LOGIN_COMMANDS[tool])
+            if getattr(self, "usage_btn", None):
+                self.usage_btn._refresh_auth = True
+                GLib.timeout_add(1500, lambda: (self.usage_btn.refresh(), False)[1])
+            return False
+
+        GLib.timeout_add(200, go)
 
     def toast(self, text):
         self.toasts.add_toast(Adw.Toast(title=text, timeout=2))

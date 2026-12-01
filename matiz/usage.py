@@ -50,6 +50,8 @@ class ToolUsage:
     limits_enabled: bool = False        # Claude: statusLine wrapper installed
     limits_updated: float | None = None
     limits_seen: bool = False           # Claude: limits were ever recorded (even if now disabled)
+    accounts: list[dict] = field(default_factory=list)  # saved logins [{"id","label","detail","active"}]
+    accounts_note: str | None = None
 
 
 def _from_core(d: dict) -> ToolUsage:
@@ -69,6 +71,7 @@ def _from_core(d: dict) -> ToolUsage:
         limits=list(d.get("limits") or []), note=note, last_used=d.get("last_used"),
         auth=d.get("auth"), limits_enabled=bool(d.get("limits_enabled")),
         limits_updated=d.get("limits_updated"), limits_seen=bool(d.get("limits_seen")),
+        accounts=list(d.get("accounts") or []), accounts_note=d.get("accounts_note"),
     )
     for k in ("5h", "today", "7d"):
         t.windows.setdefault(k, Agg())
@@ -90,6 +93,27 @@ def set_limits(on: bool) -> None:
         raise OSError("matiz-core is not running")
     if ans.get("error"):
         raise OSError(ans["error"])
+
+
+# Commands each tool provides to log in (run in a new tab).
+LOGIN_COMMANDS = {"claude": ["claude", "auth", "login"], "codex": ["codex", "login"],
+                  "opencode": ["opencode", "auth", "login"]}
+
+
+def accounts_op(op: str, tool: str, account: str | None = None, label: str | None = None) -> list[dict]:
+    """accounts / accounts_switch / accounts_logout / accounts_remove / accounts_rename
+    in matiz-core. Returns the updated list; raises OSError on failure."""
+    req = {"op": op, "tool": tool}
+    if account:
+        req["account"] = account
+    if label is not None:
+        req["label"] = label
+    ans = client.core_query(req, timeout=10)
+    if not ans:
+        raise OSError("matiz-core is not running")
+    if ans.get("error"):
+        raise OSError(ans["error"])
+    return list(ans.get("accounts") or [])
 
 
 def fmt_tokens(n: int) -> str:

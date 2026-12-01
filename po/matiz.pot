@@ -65,284 +65,345 @@ msgstr ""
 msgid "Menu (F10)"
 msgstr ""
 
-#: matiz/app.py:154
+#: matiz/app.py:155
 msgid "Custom…"
 msgstr ""
 
-#: matiz/app.py:155 matiz/app.py:467
+#: matiz/app.py:156 matiz/app.py:468
 msgid "No color"
 msgstr ""
 
-#: matiz/app.py:158
+#: matiz/app.py:159
 msgid "Color"
 msgstr ""
 
-#: matiz/app.py:159
+#: matiz/app.py:160
 msgid "Rename…"
 msgstr ""
 
-#: matiz/app.py:160
+#: matiz/app.py:161
 msgid "Pin / unpin tab"
 msgstr ""
 
-#: matiz/app.py:164 matiz/app.py:469
+#: matiz/app.py:165 matiz/app.py:470
 msgid "Split side by side"
 msgstr ""
 
-#: matiz/app.py:165 matiz/app.py:469
+#: matiz/app.py:166 matiz/app.py:470
 msgid "Split top / bottom"
 msgstr ""
 
-#: matiz/app.py:166
+#: matiz/app.py:167
 msgid "Close pane"
 msgstr ""
 
-#: matiz/app.py:170
+#: matiz/app.py:171
 msgid "Open folder with"
 msgstr ""
 
-#: matiz/app.py:171 matiz/app.py:475
+#: matiz/app.py:172 matiz/app.py:476
 msgid "Copy folder path"
 msgstr ""
 
-#: matiz/app.py:172 matiz/app.py:460 matiz/filetree.py:203
+#: matiz/app.py:173 matiz/app.py:461 matiz/filetree.py:203
 msgid "New tab in this folder"
 msgstr ""
 
-#: matiz/app.py:176
+#: matiz/app.py:177
 msgid "Search…"
 msgstr ""
 
-#: matiz/app.py:177
+#: matiz/app.py:178
 msgid "Save scrollback to file…"
 msgstr ""
 
-#: matiz/app.py:178 matiz/app.py:478
+#: matiz/app.py:179 matiz/app.py:479
 msgid "Clear screen and scrollback"
 msgstr ""
 
-#: matiz/app.py:182
+#: matiz/app.py:183
 msgid "Close other tabs"
 msgstr ""
 
-#: matiz/app.py:183
+#: matiz/app.py:184
 msgid "Close tab"
 msgstr ""
 
-#: matiz/app.py:190 matiz/app.py:460
+#: matiz/app.py:191 matiz/app.py:461
 msgid "New tab"
 msgstr ""
 
-#: matiz/app.py:193
+#: matiz/app.py:194
 msgid "File tree"
 msgstr ""
 
-#: matiz/app.py:203 matiz/app.py:484
+#: matiz/app.py:204 matiz/app.py:485
 msgid "Keyboard shortcuts"
 msgstr ""
 
-#: matiz/app.py:212
+#: matiz/app.py:213
 msgid "Copy"
 msgstr ""
 
-#: matiz/app.py:213
+#: matiz/app.py:214
 msgid "Paste"
 msgstr ""
 
-#: matiz/app.py:233
+#: matiz/app.py:234
 msgid "Other application…"
 msgstr ""
 
-#: matiz/app.py:421
+#: matiz/app.py:422
 msgid "Tab color"
 msgstr ""
 
-#: matiz/app.py:439 matiz/app.py:461
+#: matiz/app.py:440 matiz/app.py:462
 msgid "Rename tab"
 msgstr ""
 
-#: matiz/app.py:440
+#: matiz/app.py:441
 msgid "Leave empty to go back to the automatic title."
 msgstr ""
 
-#: matiz/app.py:442 matiz/usage_ui.py:308
+#: matiz/app.py:443 matiz/app.py:555 matiz/usage_ui.py:356
 msgid "Cancel"
 msgstr ""
 
-#: matiz/app.py:443
+#: matiz/app.py:444
 msgid "Rename"
 msgstr ""
 
-#: matiz/app.py:459
+#: matiz/app.py:460
 msgid "Tabs"
 msgstr ""
 
-#: matiz/app.py:461
+#: matiz/app.py:462
 msgid "Close pane / tab"
 msgstr ""
 
-#: matiz/app.py:462
+#: matiz/app.py:463
 msgid "Next / previous"
 msgstr ""
 
-#: matiz/app.py:463
+#: matiz/app.py:464
 msgid "Move tab"
 msgstr ""
 
-#: matiz/app.py:464
+#: matiz/app.py:465
 msgid "Go to tab 1…9"
 msgstr ""
 
-#: matiz/app.py:466
+#: matiz/app.py:467
 msgid "Colors"
 msgstr ""
 
-#: matiz/app.py:468
+#: matiz/app.py:469
 msgid "Panes"
 msgstr ""
 
-#: matiz/app.py:470
+#: matiz/app.py:471
 msgid "Go to neighboring pane"
 msgstr ""
 
-#: matiz/app.py:472
+#: matiz/app.py:473
 msgid "Folder and scrollback"
 msgstr ""
 
-#: matiz/app.py:473
+#: matiz/app.py:474
 msgid "Show/hide file tree"
 msgstr ""
 
-#: matiz/app.py:474
+#: matiz/app.py:475
 msgid "Open folder in file manager"
 msgstr ""
 
-#: matiz/app.py:476
+#: matiz/app.py:477
 msgid "Search in terminal"
 msgstr ""
 
-#: matiz/app.py:477
+#: matiz/app.py:478
 msgid "Save scrollback to file"
 msgstr ""
 
 #. Translators: section title in the keyboard shortcuts dialog
-#: matiz/app.py:481
+#: matiz/app.py:482
 msgid "Terminal"
 msgstr ""
 
-#: matiz/app.py:482
+#: matiz/app.py:483
 msgid "Copy / paste"
 msgstr ""
 
-#: matiz/app.py:483
+#: matiz/app.py:484
 msgid "Zoom"
 msgstr ""
 
-#: matiz/app.py:493
+#: matiz/app.py:494
 msgid "Mouse"
 msgstr ""
 
-#: matiz/app.py:494
+#: matiz/app.py:495
 msgid "Open link or file:line (Ctrl+click)"
 msgstr ""
 
-#: matiz/app.py:495
+#: matiz/app.py:496
 msgid "Tab menu: right-click the tab title"
 msgstr ""
 
+#: matiz/app.py:540
+#, python-brace-format
+msgid ""
+"{n} {tool} session is open in Matiz. It will be closed and reopened with the "
+"new account."
+msgid_plural ""
+"{n} {tool} sessions are open in Matiz. They will be closed and reopened with "
+"the new account."
+msgstr[0] ""
+msgstr[1] ""
+
 #: matiz/app.py:544
+msgid "Conversations are resumed where they were."
+msgstr ""
+
+#: matiz/app.py:546
+msgid "The command is run again, starting a new conversation."
+msgstr ""
+
+#: matiz/app.py:548
+msgid "After you log in, press Enter in each of them."
+msgstr ""
+
+#: matiz/app.py:550
+#, python-brace-format
+msgid "{n} of them is still working: that reply will be interrupted."
+msgid_plural ""
+"{n} of them are still working: those replies will be interrupted."
+msgstr[0] ""
+msgstr[1] ""
+
+#: matiz/app.py:553
+msgid ""
+"Sessions running outside Matiz keep the previous account until restarted."
+msgstr ""
+
+#: matiz/app.py:554
+msgid "Add account?"
+msgstr ""
+
+#: matiz/app.py:554
+msgid "Switch account?"
+msgstr ""
+
+#: matiz/app.py:556
+msgid "Log out and add"
+msgstr ""
+
+#: matiz/app.py:556
+msgid "Switch"
+msgstr ""
+
+#: matiz/app.py:576
+msgid "Some sessions did not close; switching anyway"
+msgstr ""
+
+#: matiz/app.py:583
+#, python-brace-format
+msgid "Could not switch account: {error}"
+msgstr ""
+
+#: matiz/app.py:629
 msgid "No application to open folders"
 msgstr ""
 
 #. Translators: {name} is a folder name, {app} an application name
-#: matiz/app.py:550
+#: matiz/app.py:635
 #, python-brace-format
 msgid "Opening {name} with {app}"
 msgstr ""
 
-#: matiz/app.py:553
+#: matiz/app.py:638
 #, python-brace-format
 msgid "Failed to open: {error}"
 msgstr ""
 
-#: matiz/app.py:576 matiz/filetree.py:261
+#: matiz/app.py:661 matiz/filetree.py:261
 #, python-brace-format
 msgid "Copied: {path}"
 msgstr ""
 
-#: matiz/app.py:587
+#: matiz/app.py:672
 msgid "Save scrollback"
 msgstr ""
 
-#: matiz/app.py:599
+#: matiz/app.py:684
 #, python-brace-format
 msgid "Scrollback saved to {file}"
 msgstr ""
 
-#: matiz/app.py:601
+#: matiz/app.py:686
 #, python-brace-format
 msgid "Failed to save: {error}"
 msgstr ""
 
 #. Translators: {file} is a file name, {line} a line number
-#: matiz/app.py:623
+#: matiz/app.py:708
 #, python-brace-format
 msgid "Opening {file}:{line}"
 msgstr ""
 
-#: matiz/app.py:625
+#: matiz/app.py:710
 #, python-brace-format
 msgid "Opening {file}"
 msgstr ""
 
-#: matiz/app.py:628
+#: matiz/app.py:713
 #, python-brace-format
 msgid "Failed to open editor: {error}"
 msgstr ""
 
 #. Translators: notification title; {command} is the command that finished
-#: matiz/app.py:666
+#: matiz/app.py:751
 #, python-brace-format
 msgid "Finished: {command}"
 msgstr ""
 
-#: matiz/app.py:667 matiz/app.py:672
+#: matiz/app.py:752 matiz/app.py:757
 #, python-brace-format
 msgid "{tab} · {duration}"
 msgstr ""
 
-#: matiz/app.py:670
+#: matiz/app.py:755
 msgid "Claude finished responding"
 msgstr ""
 
-#: matiz/app.py:670
+#: matiz/app.py:755
 msgid "Claude needs you"
 msgstr ""
 
-#: matiz/app.py:679
+#: matiz/app.py:764
 msgid "Terminal bell"
 msgstr ""
 
-#: matiz/app.py:696
+#: matiz/app.py:781
 msgid "Search in terminal…"
 msgstr ""
 
-#: matiz/app.py:697
+#: matiz/app.py:782
 msgid "Previous (Enter)"
 msgstr ""
 
-#: matiz/app.py:698
+#: matiz/app.py:783
 msgid "Next (Shift+Enter)"
 msgstr ""
 
-#: matiz/app.py:857
+#: matiz/app.py:942
 #, python-brace-format
 msgid "{n} tab"
 msgid_plural "{n} tabs"
 msgstr[0] ""
 msgstr[1] ""
 
-#: matiz/app.py:859
+#: matiz/app.py:944
 #, python-brace-format
 msgid "{n} pane"
 msgid_plural "{n} panes"
@@ -350,19 +411,19 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. Translators: duration in seconds
-#: matiz/app.py:1020
+#: matiz/app.py:1105
 #, python-brace-format
 msgid "{s}s"
 msgstr ""
 
 #. Translators: duration in minutes and seconds
-#: matiz/app.py:1024
+#: matiz/app.py:1109
 #, python-brace-format
 msgid "{m}m {s:02d}s"
 msgstr ""
 
 #. Translators: duration in hours and minutes
-#: matiz/app.py:1027
+#: matiz/app.py:1112
 #, python-brace-format
 msgid "{h}h {m:02d}m"
 msgstr ""
@@ -476,7 +537,7 @@ msgid "Read error: {error}"
 msgstr ""
 
 #. Translators: very short names for the 5-hour and weekly limits in the header bar
-#: matiz/usage.py:16 matiz/usage_ui.py:135
+#: matiz/usage.py:16 matiz/usage_ui.py:137
 msgid "5h"
 msgstr ""
 
@@ -501,19 +562,19 @@ msgid "Short window"
 msgstr ""
 
 #. Translators: billions of tokens, e.g. "1.9B"; {n} is already formatted
-#: matiz/usage.py:98
+#: matiz/usage.py:122
 #, python-brace-format
 msgid "{n}B"
 msgstr ""
 
 #. Translators: millions of tokens, e.g. "3.4M"; {n} is already formatted
-#: matiz/usage.py:101
+#: matiz/usage.py:125
 #, python-brace-format
 msgid "{n}M"
 msgstr ""
 
 #. Translators: thousands of tokens, e.g. "1.2k"; {n} is already formatted
-#: matiz/usage.py:104
+#: matiz/usage.py:128
 #, python-brace-format
 msgid "{n}k"
 msgstr ""
@@ -562,7 +623,7 @@ msgid "AI usage (Claude Code, OpenCode, Codex…)"
 msgstr ""
 
 #. Translators: short label of the AI usage button in the header bar
-#: matiz/usage_ui.py:81 matiz/usage_ui.py:129
+#: matiz/usage_ui.py:81 matiz/usage_ui.py:131
 msgid "AI"
 msgstr ""
 
@@ -570,160 +631,176 @@ msgstr ""
 msgid "Loading…"
 msgstr ""
 
-#: matiz/usage_ui.py:135
+#: matiz/usage_ui.py:137
 msgid "7d"
 msgstr ""
 
-#: matiz/usage_ui.py:136
+#: matiz/usage_ui.py:138
 #, python-brace-format
 msgid "{name} {pct}%"
 msgstr ""
 
-#: matiz/usage_ui.py:152
+#: matiz/usage_ui.py:154
 #, python-brace-format
 msgid "{tool}: {n} open session"
 msgid_plural "{tool}: {n} open sessions"
 msgstr[0] ""
 msgstr[1] ""
 
-#: matiz/usage_ui.py:155
+#: matiz/usage_ui.py:157
 #, python-brace-format
 msgid "{sessions}, {n} working"
 msgstr ""
 
-#: matiz/usage_ui.py:157
+#: matiz/usage_ui.py:159
 msgid "AI usage — click for details"
 msgstr ""
 
-#: matiz/usage_ui.py:166
+#: matiz/usage_ui.py:168
 msgid "No AI tools found."
 msgstr ""
 
 #. Translators: strftime format for the time of the last refresh
-#: matiz/usage_ui.py:171
+#: matiz/usage_ui.py:173
 msgid "%H:%M:%S"
 msgstr ""
 
-#: matiz/usage_ui.py:172
+#: matiz/usage_ui.py:174
 #, python-brace-format
 msgid "Updated at {time} · data read from disk, nothing is sent"
 msgstr ""
 
-#: matiz/usage_ui.py:174
+#: matiz/usage_ui.py:176
 msgid "Refresh"
 msgstr ""
 
-#: matiz/usage_ui.py:190
+#: matiz/usage_ui.py:192
 #, python-brace-format
 msgid "{n} open"
 msgid_plural "{n} open"
 msgstr[0] ""
 msgstr[1] ""
 
-#: matiz/usage_ui.py:192
+#: matiz/usage_ui.py:194
 #, python-brace-format
 msgid "{open} · {n} working"
 msgstr ""
 
-#: matiz/usage_ui.py:194
+#: matiz/usage_ui.py:196
 msgid "not installed"
 msgstr ""
 
-#: matiz/usage_ui.py:196
+#: matiz/usage_ui.py:198
 #, python-brace-format
 msgid "last used {when}"
 msgstr ""
 
-#: matiz/usage_ui.py:203
+#: matiz/usage_ui.py:207
 msgid "No usage in the last 7 days."
 msgstr ""
 
-#: matiz/usage_ui.py:210
+#: matiz/usage_ui.py:214
 #, python-brace-format
 msgid "Models (7 days): {models}"
 msgstr ""
 
 #. Translators: {name} is a limit window name such as "5h" or "Weekly"
-#: matiz/usage_ui.py:218
+#: matiz/usage_ui.py:222
 #, python-brace-format
 msgid "{name} limit"
 msgstr ""
 
-#: matiz/usage_ui.py:226
+#: matiz/usage_ui.py:230
 msgid "%b %d %H:%M"
 msgstr ""
 
 #. Translators: strftime format for when a limit resets
-#: matiz/usage_ui.py:226
+#: matiz/usage_ui.py:230
 #, python-brace-format
 msgid "{pct} · resets {when}"
 msgstr ""
 
-#: matiz/usage_ui.py:234
+#: matiz/usage_ui.py:238
 #, python-brace-format
 msgid "Limits updated {when} (on every agent reply)"
 msgstr ""
 
-#: matiz/usage_ui.py:248
+#: matiz/usage_ui.py:251
 msgid "Not installed"
 msgstr ""
 
-#: matiz/usage_ui.py:248
+#: matiz/usage_ui.py:251
 #, python-brace-format
 msgid "To install: {command}"
 msgstr ""
 
-#: matiz/usage_ui.py:253
+#: matiz/usage_ui.py:256
 msgid "Login: —"
 msgstr ""
 
-#: matiz/usage_ui.py:256
+#: matiz/usage_ui.py:259
 #, python-brace-format
 msgid "✓ Logged in · {plan} plan"
 msgstr ""
 
-#: matiz/usage_ui.py:258
+#: matiz/usage_ui.py:261
 msgid "✓ Logged in"
 msgstr ""
 
-#: matiz/usage_ui.py:261
+#: matiz/usage_ui.py:264
 msgid "Not logged in"
 msgstr ""
 
-#: matiz/usage_ui.py:263
+#: matiz/usage_ui.py:267
 msgid "Log in"
 msgstr ""
 
-#: matiz/usage_ui.py:263
-msgid "Switch account"
+#: matiz/usage_ui.py:277
+msgid "Accounts"
 msgstr ""
 
-#: matiz/usage_ui.py:281
+#: matiz/usage_ui.py:286
+msgid "✓ in use"
+msgstr ""
+
+#: matiz/usage_ui.py:288
+msgid "Use"
+msgstr ""
+
+#: matiz/usage_ui.py:293
+msgid "Forget this account (Matiz's saved copy of the login)"
+msgstr ""
+
+#: matiz/usage_ui.py:300
+msgid "Add account"
+msgstr ""
+
+#: matiz/usage_ui.py:329
 msgid "Plan limits: shown after Claude's next reply."
 msgstr ""
 
-#: matiz/usage_ui.py:283
+#: matiz/usage_ui.py:331
 msgid "Disable"
 msgstr ""
 
-#: matiz/usage_ui.py:289
+#: matiz/usage_ui.py:337
 msgid ""
 "Plan limits (5h / weekly) disabled — Orca may have rewritten the setting."
 msgstr ""
 
-#: matiz/usage_ui.py:290
+#: matiz/usage_ui.py:338
 msgid "Show plan limits (5h / weekly)"
 msgstr ""
 
-#: matiz/usage_ui.py:292 matiz/usage_ui.py:309
+#: matiz/usage_ui.py:340 matiz/usage_ui.py:357
 msgid "Enable"
 msgstr ""
 
-#: matiz/usage_ui.py:302
+#: matiz/usage_ui.py:350
 msgid "Show Claude plan limits?"
 msgstr ""
 
-#: matiz/usage_ui.py:303
+#: matiz/usage_ui.py:351
 msgid ""
 "Claude Code reports its plan limits (5h and weekly) to the status line "
 "command. Matiz will install a wrapper there that records the numbers and "
@@ -733,54 +810,54 @@ msgid ""
 "No password or token is read. You can disable it at any time."
 msgstr ""
 
-#: matiz/usage_ui.py:328
+#: matiz/usage_ui.py:376
 msgid "7 days"
 msgstr ""
 
-#: matiz/usage_ui.py:328
+#: matiz/usage_ui.py:376
 msgid "Last 5h"
 msgstr ""
 
-#: matiz/usage_ui.py:328
+#: matiz/usage_ui.py:376
 msgid "Today"
 msgstr ""
 
-#: matiz/usage_ui.py:332
+#: matiz/usage_ui.py:380
 msgid "Messages"
 msgstr ""
 
-#: matiz/usage_ui.py:333
+#: matiz/usage_ui.py:381
 msgid "Output tokens"
 msgstr ""
 
-#: matiz/usage_ui.py:334
+#: matiz/usage_ui.py:382
 msgid "Input"
 msgstr ""
 
-#: matiz/usage_ui.py:335
+#: matiz/usage_ui.py:383
 msgid "Cache reads"
 msgstr ""
 
-#: matiz/usage_ui.py:339
+#: matiz/usage_ui.py:387
 #, python-brace-format
 msgid "${amount}"
 msgstr ""
 
 #. Translators: cost in US dollars; {amount} is already formatted (e.g. "1.25")
-#: matiz/usage_ui.py:339
+#: matiz/usage_ui.py:387
 msgid "Cost"
 msgstr ""
 
 #. Translators: tooltip of an hourly usage bar, e.g. "14h: 1.2M tokens"
-#: matiz/usage_ui.py:362
+#: matiz/usage_ui.py:410
 #, python-brace-format
 msgid "{hour}h: {tokens} tokens"
 msgstr ""
 
-#: matiz/usage_ui.py:366
+#: matiz/usage_ui.py:414
 msgid "24 h ago"
 msgstr ""
 
-#: matiz/usage_ui.py:367
+#: matiz/usage_ui.py:415
 msgid "now"
 msgstr ""

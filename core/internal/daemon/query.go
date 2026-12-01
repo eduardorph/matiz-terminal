@@ -7,6 +7,7 @@ import (
 	"slices"
 	"time"
 
+	"matiz/core/internal/accounts"
 	"matiz/core/internal/limits"
 	"matiz/core/internal/procinfo"
 	"matiz/core/internal/usage"
@@ -25,6 +26,11 @@ var usageCollector = usage.NewCollector()
 //	{"op":"sessions"}                              ids of the live sessions
 //	{"op":"usage","refresh_auth"?:bool}            AI tool usage (see package usage)
 //	{"op":"limits_enable"} / {"op":"limits_disable"}  Claude plan limits wrapper
+//	{"op":"stop_fg","id":<session>}               end the foreground program (SIGTERM)
+//	{"op":"accounts","tool":"claude"|"codex"|"opencode"}  saved logins (saves the live one)
+//	{"op":"accounts_switch","tool","account"}      make a saved login the active one
+//	{"op":"accounts_logout","tool"}                save the live login and clear it (to add another)
+//	{"op":"accounts_remove","tool","account"} / {"op":"accounts_rename","tool","account","label"}
 //
 // The answer ('A') echoes "op"; failures carry "error".
 func (d *Daemon) query(payload []byte) map[string]any {
@@ -35,6 +41,9 @@ func (d *Daemon) query(payload []byte) map[string]any {
 		Rerun       [][]string `json:"rerun"`
 		RerunExtra  [][]string `json:"rerun_extra"`
 		RefreshAuth bool       `json:"refresh_auth"`
+		Tool        string     `json:"tool"`
+		Account     string     `json:"account"`
+		Label       string     `json:"label"`
 	}
 	if err := json.Unmarshal(payload, &req); err != nil {
 		return map[string]any{"error": err.Error()}
@@ -67,6 +76,17 @@ func (d *Daemon) query(payload []byte) map[string]any {
 			return map[string]any{"op": req.Op, "error": err.Error()}
 		}
 		return map[string]any{"op": req.Op, "enabled": limits.IsEnabled()}
+	case "stop_fg":
+		fg := d.foreground(req.ID)
+		if fg == 0 {
+			return map[string]any{"op": req.Op, "stopped": false}
+		}
+		if err := procinfo.Terminate(fg); err != nil {
+			return map[string]any{"op": req.Op, "error": err.Error()}
+		}
+		return map[string]any{"op": req.Op, "stopped": true, "pid": fg}
+	case "accounts", "accounts_switch", "accounts_logout", "accounts_remove", "accounts_rename":
+		return accountsQuery(req.Op, req.Tool, req.Account, req.Label)
 	case "sessions":
 		d.mu.Lock()
 		ids := make([]string, 0, len(d.sessions))
@@ -77,6 +97,51 @@ func (d *Daemon) query(payload []byte) map[string]any {
 		return map[string]any{"op": req.Op, "ids": ids}
 	}
 	return map[string]any{"op": req.Op, "error": "unknown op"}
+}
+
+func accountsQuery(op, tool, id, label string) map[string]any {
+	var err error
+	switch op {
+	case "accounts_switch":
+		err = accounts.Switch(tool, id)
+	case "accounts_logout":
+		err = accounts.Logout(tool)
+	case "accounts_remove":
+		err = accounts.Remove(tool, id)
+	case "accounts_rename":
+		err = accounts.Rename(tool, id, label)
+	}
+	out := map[string]any{"op": op, "tool": tool}
+	if err != nil {
+		out["error"] = err.Error()
+		return out
+	}
+	if op == "accounts_switch" || op == "accounts_logout" {
+		limits.ForgetAuthCache() // the plan shown must follow the new login
+	}
+	list, lerr := accounts.List(tool)
+	out["accounts"] = list
+	if lerr != nil {
+		out["note"] = lerr.Error()
+	}
+	return out
+}
+
+// foreground: the session's foreground program, or 0 (none, or no such session).
+func (d *Daemon) foreground(id string) int {
+	d.mu.Lock()
+	s := d.sessions[id]
+	if s == nil {
+		d.mu.Unlock()
+		return 0
+	}
+	shell := s.proc.Pid()
+	fg := s.proc.Foreground()
+	d.mu.Unlock()
+	if fg == 0 && runtime.GOOS == "windows" {
+		fg = procinfo.NewestChild(shell)
+	}
+	return fg
 }
 
 // info is what the window's probe needs, without reading /proc itself:

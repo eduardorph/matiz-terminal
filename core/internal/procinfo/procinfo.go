@@ -300,3 +300,6 @@ func itoa(n int) string { return strconv.Itoa(n) }
 
 // Alive reports whether pid exists.
 func Alive(pid int) bool { return alive(pid) }
+
+// Terminate asks the process to end (SIGTERM; TerminateProcess on Windows).
+func Terminate(pid int) error { return terminate(pid) }

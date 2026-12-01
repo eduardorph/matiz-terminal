@@ -69,7 +69,7 @@ def _limit_name(name: str) -> str:
 
 
 class UsageButton(Gtk.MenuButton):
-    def __init__(self, run_in_new_tab=None):
+    def __init__(self, run_in_new_tab=None, change_account=None):
         super().__init__(tooltip_text=_("AI usage (Claude Code, OpenCode, Codex…)"))
         prov = Gtk.CssProvider()
         prov.load_from_string(CSS)
@@ -94,6 +94,8 @@ class UsageButton(Gtk.MenuButton):
         self.popover.connect("notify::visible", lambda p, *_: p.get_visible() and self.refresh())
 
         self.run_in_new_tab = run_in_new_tab
+        # change_account(tool, account_id | None): None = add an account (log out + log in)
+        self.change_account = change_account
         self._busy = False
         self._refresh_auth = False
         self._data: list[U.ToolUsage] = []
@@ -198,6 +200,8 @@ class UsageButton(Gtk.MenuButton):
         head.get_last_child().set_hexpand(True)
         card.append(head)
         card.append(self._login_row(t))
+        if t.installed and self.change_account and (t.accounts or (t.auth or {}).get("logged_in")):
+            card.append(self._accounts_box(t))
 
         if not t.has_data:
             card.append(_label(_("No usage in the last 7 days."), "dim-label"))
@@ -241,8 +245,7 @@ class UsageButton(Gtk.MenuButton):
     # ---------- login ----------
     def _login_row(self, t: U.ToolUsage) -> Gtk.Widget:
         row = Gtk.Box(spacing=8)
-        cmd = {"claude": ["claude", "auth", "login"], "codex": ["codex", "login"],
-               "opencode": ["opencode", "auth", "login"]}.get(t.id)
+        cmd = U.LOGIN_COMMANDS.get(t.id)
         if not t.installed:
             hint = {"codex": "npm i -g @openai/codex"}.get(t.id)
             row.append(_label(_("To install: {command}").format(command=hint) if hint else _("Not installed"),
@@ -259,14 +262,59 @@ class UsageButton(Gtk.MenuButton):
             row.append(_label(text, "caption", "success"))
         else:
             row.append(_label(_("Not logged in"), "caption", "warning"))
-        if cmd and self.run_in_new_tab:
-            btn = Gtk.Button(label=_("Switch account") if a and a.get("logged_in") else _("Log in"),
-                             halign=Gtk.Align.END, hexpand=True)
-            btn.add_css_class("flat" if a and a.get("logged_in") else "suggested-action")
+        logged_in = bool(a and a.get("logged_in")) or any(x.get("active") for x in t.accounts)
+        if cmd and self.run_in_new_tab and not logged_in:
+            btn = Gtk.Button(label=_("Log in"), halign=Gtk.Align.END, hexpand=True)
+            btn.add_css_class("suggested-action")
             btn.add_css_class("caption")
             btn.connect("clicked", lambda *_: self._login(cmd))
             row.append(btn)
         return row
+
+    # ---------- accounts ----------
+    def _accounts_box(self, t: U.ToolUsage) -> Gtk.Widget:
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+        box.append(_label(_("Accounts"), "caption", "dim-label"))
+        for acc in t.accounts:
+            row = Gtk.Box(spacing=8)
+            text = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, hexpand=True)
+            text.append(_label(acc.get("label") or "?", "caption", wrap=True))
+            if acc.get("detail"):
+                text.append(_label(acc["detail"], "caption", "dim-label", wrap=True))
+            row.append(text)
+            if acc.get("active"):
+                row.append(_label(_("✓ in use"), "caption", "success", xalign=1.0))
+            else:
+                use = Gtk.Button(label=_("Use"), valign=Gtk.Align.CENTER)
+                use.add_css_class("caption")
+                use.connect("clicked", lambda *_x, i=acc["id"]: self._change(t.id, i))
+                row.append(use)
+                rm = Gtk.Button(icon_name="user-trash-symbolic", valign=Gtk.Align.CENTER,
+                                tooltip_text=_("Forget this account (Matiz's saved copy of the login)"))
+                rm.add_css_class("flat")
+                rm.connect("clicked", lambda *_x, i=acc["id"]: self._forget(t.id, i))
+                row.append(rm)
+            box.append(row)
+        if t.accounts_note:
+            box.append(_label(t.accounts_note, "caption", "dim-label", wrap=True))
+        add = Gtk.Button(label=_("Add account"), halign=Gtk.Align.START)
+        add.add_css_class("flat")
+        add.add_css_class("caption")
+        add.connect("clicked", lambda *_x: self._change(t.id, None))
+        box.append(add)
+        return box
+
+    def _change(self, tool, account_id):
+        self.popover.popdown()
+        self._refresh_auth = True
+        self.change_account(tool, account_id)
+
+    def _forget(self, tool, account_id):
+        try:
+            U.accounts_op("accounts_remove", tool, account_id)
+        except OSError as e:
+            print(f"matiz: failed to forget account: {e}")
+        self.refresh()
 
     def _login(self, cmd):
         self.popover.popdown()
