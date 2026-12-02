@@ -28,7 +28,25 @@ PALETTE = [
 
 ENV_DROP = {"CLAUDECODE", "CLAUDE_CODE_ENTRYPOINT", "CLAUDE_CODE_SSE_PORT", "VTE_VERSION",
             "TERM_PROGRAM", "TERM_PROGRAM_VERSION", "GIO_LAUNCHED_DESKTOP_FILE",
-            "GIO_LAUNCHED_DESKTOP_FILE_PID"}
+            "GIO_LAUNCHED_DESKTOP_FILE_PID",
+            # Markers Claude Code puts in the environment of the commands it runs.
+            # When Matiz is (re)started from a Claude Code shell they would reach
+            # every tab, and a Claude started there would believe it is a child
+            # session: with CLAUDE_CODE_CHILD_SESSION it does not save its
+            # transcript, so --resume later brings back an old conversation.
+            "CLAUDE_CODE_CHILD_SESSION", "CLAUDE_CODE_SESSION_ID", "CLAUDE_PID",
+            "CLAUDE_CODE_MESSAGING_SOCKET", "CLAUDE_CODE_MESSAGING_TOKEN",
+            "CLAUDE_CODE_CHILD_NOTES_DIR", "CLAUDE_CODE_SESSION_ATTENDED",
+            "CLAUDE_CODE_EXECPATH", "CLAUDE_CODE_SKIP_PROMPT_HISTORY", "CLAUDE_EFFORT",
+            "AI_AGENT"}
+
+
+def tab_env(environ, pane_id: str) -> list[str]:
+    """Environment for a tab's shell: Matiz's own, minus what must not leak."""
+    env = {k: v for k, v in environ.items() if k not in ENV_DROP}
+    env["MATIZ_TAB_ID"] = pane_id
+    env["COLORTERM"] = "truecolor"
+    return [f"{k}={v}" for k, v in env.items()]
 
 # --- clickable patterns (Ctrl+click) ---
 PCRE2_CASELESS, PCRE2_MULTILINE, PCRE2_UTF = 0x8, 0x400, 0x80000
@@ -235,10 +253,7 @@ class Pane(Gtk.Box):
 
     # ---------- process ----------
     def _env(self) -> list[str]:
-        env = {k: v for k, v in os.environ.items() if k not in ENV_DROP}
-        env["MATIZ_TAB_ID"] = self.pane_id
-        env["COLORTERM"] = "truecolor"
-        return [f"{k}={v}" for k, v in env.items()]
+        return tab_env(os.environ, self.pane_id)
 
     def start(self, cwd: str | None = None, resume: dict | None = None, scrollback: str | None = None):
         if cwd and os.path.isdir(cwd):
